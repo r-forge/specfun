@@ -16,8 +16,16 @@ static const R_CMethodDef CEntries[] = {
     {NULL, NULL, 0}
 };
 
+/* .Fortran calls */
+extern void F77_NAME(incompletebesselk)(void *, void *, void *, void *, void *, void *, void *, void *);
+
+static const R_FortranMethodDef FortranEntries[] = {
+    {"incompletebesselk", (DL_FUNC) &F77_NAME(incompletebesselk), 8},
+    {NULL, NULL, 0}
+};
+
 void R_init_Bessel(DllInfo *dll)
 {
-    R_registerRoutines(dll, CEntries, NULL, NULL, NULL);
+    R_registerRoutines(dll, CEntries, NULL, FortranEntries, NULL);
     R_useDynamicSymbols(dll, FALSE);
 }

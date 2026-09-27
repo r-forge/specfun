@@ -64,7 +64,7 @@ GNUM(n, x, y, nu, Am, An, nmax, Cnp, GM, GN)
   The functions \code{SSFcoef}, \code{combinatorial}, \code{GDENOM}, and
   \code{GNUM} are \dQuote{subroutines}, i.e., auxiliary functions used in
   \code{incompleteBesselKR()}.  They are not expected to be called by the
-  user.
+  user, but exported for didactical reasons.
 
   The approximation to the incomplete Bessel \eqn{K} function returned by
   \code{incompleteBesselK} is highly accurate.  The default value of

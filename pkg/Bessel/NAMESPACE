@@ -29,5 +29,13 @@ export(besselIs,
        bessJsmlNu, # 2026-1-1
 
        besselKasym,
-       besselK.nuAsym)
+       besselK.nuAsym
+
+     , incompleteBesselK # R/incompleteBesselK.R man/incompleteBesselK.Rd -- 2026-09
+     , incompleteBesselKR
+     , SSFcoef
+     , combinatorial
+     , GDENOM
+     , GNUM
+       )
 
