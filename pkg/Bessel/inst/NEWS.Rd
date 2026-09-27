@@ -4,6 +4,17 @@
 \title{News for \R Package \pkg{Bessel}}
 \encoding{UTF-8}
 
+\section{Changes in version 0.7-1 (2026-09-28, svn r3..)}{
+  \subsection{New Features}{
+    \itemize{
+      \item New \code{incompleteBesselK()} (calling C code) and
+      \code{incompleteBesselKR()} pure \R code, both from CRAN package
+      \CRANpkg{DistributionUtils}, donated by \I{David Scott} and \I{Hassan Safouhi}
+      (in Sep. 2010, but never activated).
+    }
+  }
+}
+
 \section{Changes in version 0.7-0 (2026-01-07, svn r357)}{
   \subsection{New Features}{
     \itemize{
@@ -13,11 +24,6 @@
       \item \code{besselJs(x, nu)} got new switch \code{use.log} which is now
       automatically true for large \code{(x/2)^nu}, and allows e.g.,
       \code{besselJs(5, 999)} to correctly return \code{0} instead of \code{NaN}.
-
-      \item New \code{incompleteBesselK()} (calling C code) and
-      \code{incompleteBesselKR()} pure \R code, both from CRAN package
-      \CRANpkg{DistributionUtils}, donated by \I{David Scott} and \I{Hassan Safouhi}
-      (in Sep. 2010, but never activated).
     }
   }
 }
