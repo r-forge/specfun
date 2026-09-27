@@ -34,8 +34,8 @@ static double thpi= 4.7123889803846898576939650749;// = 3/2 pi
 static double rthpi=1.2533141373155002512078826424;// = sqrt(pi/2)
 static double aic = 1.265512123484645396488945797; // = log( 2*sqrt(pi) ) = log(2) + log(pi)/2
 
-static double ufl = DBL_MIN * 1e3; // = 2.225..e-305 ;  ufl := dexp(-elim)
-
+/* static double ufl = DBL_MIN * 1e3; // = 2.225..e-305 ;  ufl ~= dexp(elim) = 3.9222e-305
+   --> using  'DBL_MIN * 1e3'  directly below */
 
 void zbesh(double *zr, double *zi, double *fnu, int *kode, int *m, int *n,
 	   double *cyr, double *cyi, int *nz, int *ierr)
@@ -45,164 +45,161 @@ void zbesh(double *zr, double *zi, double *fnu, int *kode, int *m, int *n,
  ***revision date  890801, 930101   (yymmdd)
  ***category no.  b5k
  ***keywords  h-bessel functions,bessel functions of complex argument,
-             bessel functions of third kind,hankel functions
+	     bessel functions of third kind,hankel functions
  ***author  amos, donald e., sandia national laboratories
  ***purpose  to compute the h-bessel functions of a complex argument
  ***description
 
-                      ***a double precision routine***
-
        - on kode=1, zbesh computes an n member sequence of complex
-         hankel (bessel) functions cy(j) = H(m,fnu+j-1,z) for kinds m = 1 or 2,
+	 hankel (bessel) functions cy(j) = H(m,fnu+j-1,z) for kinds m = 1 or 2,
 	 float, nonnegative orders fnu+j-1, j=1,...,n, and complex
-         z != cmplx(0.,0.) in the cut plane -pi < arg(z) <= pi.
+	 z != cmplx(0.,0.) in the cut plane -pi < arg(z) <= pi.
 
        - on kode=2, zbesh returns the scaled hankel functions
 
-              cy(j) = exp(-mm*z*i) * H(m,fnu+j-1,z)
-                mm := 3-2*m  (\in {-1, 1}),          and  i^2 = -1.
+	      cy(j) = exp(-mm*z*i) * H(m,fnu+j-1,z)
+		mm := 3-2*m  (\in {-1, 1}),          and  i^2 = -1.
 
-         which removes the exponential behavior in both the upper and
-         lower half planes.  Definitions and notation are found in the
-         NBS handbook of mathematical functions (ref. 1).
+	 which removes the exponential behavior in both the upper and
+	 lower half planes.  Definitions and notation are found in the
+	 NBS handbook of mathematical functions (ref. 1).
 
 
-         input      zr,zi,fnu are double precision
-           zr,zi  - z=cmplx(zr,zi), z != cmplx(0,0),
-                    -pt < arg(z) <= pi
-           fnu    - order of initial h function, fnu >= 0
-           kode   - a parameter to indicate the scaling option
-                    kode= 1  returns
-                             cy(j)=H(m,fnu+j-1,z),   j=1,...,n
-                        = 2  returns
-                             cy(j)=H(m,fnu+j-1,z)*exp(-i*z*(3-2m))
-                                  j=1,...,n  ,  i^2=-1
-           m      - kind of hankel function, m=1 or 2
-           n      - number of members in the sequence, n >= 1
+	 input      zr,zi,fnu are double precision
+	   zr,zi  - z=cmplx(zr,zi), z != cmplx(0,0),
+		    -pt < arg(z) <= pi
+	   fnu    - order of initial h function, fnu >= 0
+	   kode   - a parameter to indicate the scaling option
+		    kode= 1  returns
+			     cy(j)=H(m,fnu+j-1,z),   j=1,...,n
+			= 2  returns
+			     cy(j)=H(m,fnu+j-1,z)*exp(-i*z*(3-2m))
+				  j=1,...,n  ,  i^2=-1
+	   m      - kind of hankel function, m=1 or 2
+	   n      - number of members in the sequence, n >= 1
 
-         output     cyr,cyi are double precision
-           cyr,cyi- double precision vectors whose first n components
-                    contain float and imaginary parts for the sequence
-                    cy(j)=H(m,fnu+j-1,z)  or
-                    cy(j)=H(m,fnu+j-1,z)*exp(-i*z*(3-2m))  j=1,...,n
-                    depending on kode, i^2=-1.
-           nz     - number of components set to zero due to underflow,
-                    nz= 0   , normal return
-                    nz > 0 , first nz components of cy set to zero due
-                              to underflow, cy(j)=cmplx(0,0)
-                              j=1,...,nz when y > 0 and m=1 or
-                              y < 0 and m=2. for the complmentary
-                              half planes, nz states only the number
-                              of underflows.
-           ierr   - error flag
-                    ierr=0, normal return - computation completed
-                    ierr=1, input error   - no computation
-                    ierr=2, overflow      - no computation, fnu too
-                            large or cabs(z) too small or both
-                    ierr=3, cabs(z) or fnu+n-1 large - computation done
-                            but losses of signifcance by argument
-                            reduction produce less than half of machine
-                            accuracy
-                    ierr=4, cabs(z) or fnu+n-1 too large - no computa-
-                            tion because of complete losses of signifi-
-                            cance by argument reduction
-                    ierr=5, error              - no computation,
-                            algorithm termination condition not met
+	 output     cyr,cyi are double precision
+	   cyr,cyi- double precision vectors whose first n components
+		    contain float and imaginary parts for the sequence
+		    cy(j)=H(m,fnu+j-1,z)  or
+		    cy(j)=H(m,fnu+j-1,z)*exp(-i*z*(3-2m))  j=1,...,n
+		    depending on kode, i^2=-1.
+	   nz     - number of components set to zero due to underflow,
+		    nz= 0   , normal return
+		    nz > 0 , first nz components of cy set to zero due
+			      to underflow, cy(j)=cmplx(0,0)
+			      j=1,...,nz when y > 0 and m=1 or
+			      y < 0 and m=2. for the complmentary
+			      half planes, nz states only the number
+			      of underflows.
+	   ierr   - error flag
+		    ierr=0, normal return - computation completed
+		    ierr=1, input error   - no computation
+		    ierr=2, overflow      - no computation, fnu too
+			    large or cabs(z) too small or both
+		    ierr=3, cabs(z) or fnu+n-1 large - computation done
+			    but losses of signifcance by argument
+			    reduction produce less than half of machine
+			    accuracy
+		    ierr=4, cabs(z) or fnu+n-1 too large - no computa-
+			    tion because of complete losses of signifi-
+			    cance by argument reduction
+		    ierr=5, error              - no computation,
+			    algorithm termination condition not met
 
  ***long description
 
-         the computation is carried out by the relation
+	the computation is carried out by the relation
 
-         H(m,fnu,z) = (1/mp)*exp(-mp*fnu)*K(fnu,z*exp(-mp))
-             mp=mm*hpi*i,  mm=3-2*m,  hpi=pi/2,  i^2=-1
+	H(m,fnu,z) = (1/mp)*exp(-mp*fnu)*K(fnu,z*exp(-mp))
+	    mp=mm*hpi*i,  mm=3-2*m,  hpi=pi/2,  i^2=-1
 
-         for m=1 or 2 where the k bessel function is computed for the
-         right half plane re(z) >= 0.  The k function is continued
-         to the left half plane by the relation
+	for m=1 or 2 where the k bessel function is computed for the
+	right half plane re(z) >= 0.  The k function is continued
+	to the left half plane by the relation
 
-         K(fnu,z*exp(mp)) = exp(-mp*fnu)*K(fnu,z) - mp*I(fnu,z)
-         mp=mr*pi*i, mr=+1 or -1, re(z) > 0, i^2=-1
+	K(fnu,z*exp(mp)) = exp(-mp*fnu)*K(fnu,z) - mp*I(fnu,z)
+	mp=mr*pi*i, mr=+1 or -1, re(z) > 0, i^2=-1
 
-         where I(fnu,z) is the i bessel function.
+	where I(fnu,z) is the i bessel function.
 
-         exponential decay of H(m,fnu,z) occurs in the upper half z
-         plane for m=1 and the lower half z plane for m=2.  exponential
-         growth occurs in the complementary half planes.  scaling
-         by exp(-mm*z*i) removes the exponential behavior in the
-         whole z plane for z to infinity.
+	exponential decay of H(m,fnu,z) occurs in the upper half z
+	plane for m=1 and the lower half z plane for m=2.  exponential
+	growth occurs in the complementary half planes.  scaling
+	by exp(-mm*z*i) removes the exponential behavior in the
+	whole z plane for z to infinity.
 
-         for negative orders,the formulae
+	for negative orders,the formulae
 
-               H(1,-fnu,z) = H(1,fnu,z)*cexp( pi*fnu*i)
-               H(2,-fnu,z) = H(2,fnu,z)*cexp(-pi*fnu*i)     i^2 = -1
+	      H(1,-fnu,z) = H(1,fnu,z)*cexp( pi*fnu*i)
+	      H(2,-fnu,z) = H(2,fnu,z)*cexp(-pi*fnu*i)     i^2 = -1
 
-         can be used.
+	can be used.
 
-         in most complex variable computation, one must evaluate ele-
-         mentary functions. when the magnitude of z or fnu+n-1 is
-         large, losses of significance by argument reduction occur.
-         consequently, if either one exceeds u1=sqrt(0.5/ur), then
-         losses exceeding half precision are likely and an error flag
-         ierr=3 is triggered where ur=dmax1(DBL_EPSILON,1.0d-18) is
-         double precision unit roundoff limited to 18 digits precision.
-         if either is larger than u2=0.5/ur, then all significance is
-         lost and ierr=4. in order to use the int function, arguments
-         must be further restricted not to exceed the largest machine
-         int, u3=i1mach(9). thus, the magnitude of z and fnu+n-1 is
-         restricted by min(u2,u3). on 32 bit machines, u1,u2, and u3
-         are approximately 2.0e+3, 4.2e+6, 2.1e+9 in single precision
-         arithmetic and 1.3e+8, 1.8e+16, 2.1e+9 in double precision
-         arithmetic respectively. this makes u2 and u3 limiting in
-         their respective arithmetics. this means that one can expect
-         to retain, in the worst cases on 32 bit machines, no digits
-         in single and only 7 digits in double precision arithmetic.
-         similar considerations hold for other machines.
+	in most complex variable computation, one must evaluate ele-
+	mentary functions. when the magnitude of z or fnu+n-1 is
+	large, losses of significance by argument reduction occur.
+	consequently, if either one exceeds u1=sqrt(0.5/ur), then
+	losses exceeding half precision are likely and an error flag
+	ierr=3 is triggered where ur=dmax1(DBL_EPSILON,1.0d-18) is
+	double precision unit roundoff limited to 18 digits precision.
+	if either is larger than u2=0.5/ur, then all significance is
+	lost and ierr=4. in order to use the int function, arguments
+	must be further restricted not to exceed the largest machine
+	int, u3=i1mach(9). thus, the magnitude of z and fnu+n-1 is
+	restricted by min(u2,u3). on 32 bit machines, u1,u2, and u3
+	are approximately 2.0e+3, 4.2e+6, 2.1e+9 in single precision
+	arithmetic and 1.3e+8, 1.8e+16, 2.1e+9 in double precision
+	arithmetic respectively. this makes u2 and u3 limiting in
+	their respective arithmetics. this means that one can expect
+	to retain, in the worst cases on 32 bit machines, no digits
+	in single and only 7 digits in double precision arithmetic.
+	similar considerations hold for other machines.
 
-         the approximate relative error in the magnitude of a complex
-         bessel function can be expressed by p*10**s where p=max(unit
-         roundoff,1.0d-18) is the nominal precision and 10**s repre-
-         sents the increase in error due to argument reduction in the
-         elementary functions. here, s=max(1,abs(log10(cabs(z))),
-         abs(log10(fnu))) approximately (i.e. s=max(1,abs(exponent of
-         cabs(z),abs(exponent of fnu)) ). however, the phase angle may
-         have only absolute accuracy. this is most likely to occur when
-         one component (in absolute value) is larger than the other by
-         several orders of magnitude. if one component is 10**k larger
-         than the other, then one can expect only max(abs(log10(p))-k,
-         0) significant digits; or, stated another way, when k exceeds
-         the exponent of p, no significant digits remain in the smaller
-         component. however, the phase angle retains absolute accuracy
-         because, in complex arithmetic with precision p, the smaller
-         component will not (as a rule) decrease below p times the
-         magnitude of the larger component. in these extreme cases,
-         the principal phase angle is on the order of +p, -p, pi/2-p,
-         or -pi/2+p.
+	the approximate relative error in the magnitude of a complex
+	bessel function can be expressed by p*10^s where p=max(unit
+	roundoff,1.0d-18) is the nominal precision and 10^s repre-
+	sents the increase in error due to argument reduction in the
+	elementary functions. here, s=max(1,abs(log10(cabs(z))),
+	abs(log10(fnu))) approximately (i.e. s=max(1,abs(exponent of
+	cabs(z),abs(exponent of fnu)) ). however, the phase angle may
+	have only absolute accuracy. this is most likely to occur when
+	one component (in absolute value) is larger than the other by
+	several orders of magnitude. if one component is 10^k larger
+	than the other, then one can expect only max(abs(log10(p))-k,
+	0) significant digits; or, stated another way, when k exceeds
+	the exponent of p, no significant digits remain in the smaller
+	component. however, the phase angle retains absolute accuracy
+	because, in complex arithmetic with precision p, the smaller
+	component will not (as a rule) decrease below p times the
+	magnitude of the larger component. in these extreme cases,
+	the principal phase angle is on the order of +p, -p, pi/2-p,
+	or -pi/2+p.
 
- ***references  handbook of mathematical functions by m. abramowitz
-                 and i. a. stegun, nbs ams series 55, u.s. dept. of
-                 commerce, 1955.
+ ***references
 
-               computation of bessel functions of complex argument
-                 by d. e. amos, sand83-0083, may, 1983.
+	      handbook of mathematical functions by m. abramowitz
+		and i. a. stegun, nbs ams series 55, u.s. dept. of
+		commerce, 1955.
 
-               computation of bessel functions of complex argument
-                 and large order by d. e. amos, sand83-0643, may, 1983
+	      computation of bessel functions of complex argument
+		by d. e. amos, sand83-0083, may, 1983.
 
-               a subroutine package for bessel functions of a complex
-                 argument and nonnegative order by d. e. amos, sand85-
-                 1018, may, 1985
+	      computation of bessel functions of complex argument
+		and large order by d. e. amos, sand83-0643, may, 1983
 
-               a portable package for bessel functions of a complex
-                 argument and nonnegative order by d. e. amos, acm
-                 trans. math. software, vol. 12, no. 3, september 1986,
-                 pp 265-273.
+	      a subroutine package for bessel functions of a complex
+		argument and nonnegative order by d. e. amos, sand85-1018, may, 1985
+
+	       a portable package for bessel functions of a complex
+		 argument and nonnegative order by d. e. amos, acm
+		 trans. math. software, vol. 12, no. 3, september 1986, pp 265-273.
 
  ***routines called  zacon,zbknu,zbunk,zuoik,zabs
  ***end prologue  zbesh
  */
 
     /* Local variables */
-    double arg, str, sti, atol;
     /* complex cy,z,zn,zt,csgn */
 
     int verbose = *ierr;
@@ -225,15 +222,14 @@ void zbesh(double *zr, double *zi, double *fnu, int *kode, int *m, int *n,
      exp(elim) > exp(alim)=exp(elim)*tol       are intervals near
      underflow and overflow limits where scaled arithmetic is done.
      rl is the lower boundary of the asymptotic expansion for large z.
-     dig = number of base 10 digits in tol = 10**(-dig).
+     dig = number of base 10 digits in tol = 10^(-dig).
      fnul is the lower boundary of the asymptotic series for large fnu
  ----------------------------------------------------------------------- */
     double
 	tol  = fmax2(DBL_EPSILON, 1e-18),
-	r1m5 = M_LOG10_2,
 	k    = fmin2(-DBL_MIN_EXP, DBL_MAX_EXP),
-	elim = (k * r1m5 - 3.) * 2.303,
-	aa = r1m5 * (DBL_MANT_DIG - 1),
+	elim = (k * M_LOG10_2 - 3.) * 2.303,
+	aa = M_LOG10_2 * (DBL_MANT_DIG - 1),
 	dig = fmin2(aa, 18.);
     aa *= 2.303;
     double
@@ -261,7 +257,7 @@ void zbesh(double *zr, double *zi, double *fnu, int *kode, int *m, int *n,
 /* -----------------------------------------------------------------------
      overflow test on the last member of the sequence
  ----------------------------------------------------------------------- */
-    if (az < ufl) {
+    if (az < DBL_MIN * 1e3) {
 	goto L230;
     }
     if (*fnu > fnul) { // L90:
@@ -288,8 +284,8 @@ void zbesh(double *zr, double *zi, double *fnu, int *kode, int *m, int *n,
 	if (fn > 1.) {
 	    if (fn <= 2.) {
 		if (az <= tol) {
-		    arg = az * .5;
-		    double aln = -fn * log(arg);
+		    double arg = az * .5,
+		  	   aln = -fn * log(arg);
 		    if (aln > elim) {
 			goto L230;
 		    }
@@ -348,8 +344,8 @@ void zbesh(double *zr, double *zi, double *fnu, int *kode, int *m, int *n,
 	inu = (int) *fnu,
 	inuh = inu / 2, // integer div: inuh = floor( nu/2 )
 	ir = inu - (inuh << 1);
-    arg = (*fnu - (double) ((float) (inu - ir))) * sgn;
     double
+	arg = (*fnu - (double) (inu - ir)) * sgn,
 	rhpi = 1. / sgn,
 	/*     zni = rhpi*dcos(arg)
 	       znr = -rhpi*dsin(arg) */
@@ -365,7 +361,7 @@ void zbesh(double *zr, double *zi, double *fnu, int *kode, int *m, int *n,
     double
 	zti = -fmm,
 	rtol = 1. / tol,
-	ascle = ufl * rtol;
+	ascle = DBL_MIN * 1e3 * rtol;
     for (int i = 0; i < nn; ++i) {
 	/*
 	  str = cyr(i)*znr - cyi(i)*zni
@@ -377,14 +373,15 @@ void zbesh(double *zr, double *zi, double *fnu, int *kode, int *m, int *n,
 	*/
 	aa = cyr[i];
 	bb = cyi[i];
-	atol = 1.;
+	double atol = 1.;
 	if (fmax2(fabs(aa), fabs(bb)) <= ascle) {
 	    aa *= rtol;
 	    bb *= rtol;
 	    atol = tol;
 	}
-	str = aa * csgnr - bb * csgni;
-	sti = aa * csgni + bb * csgnr;
+	double
+	    str = aa * csgnr - bb * csgni,
+	    sti = aa * csgni + bb * csgnr;
 	cyr[i] = str * atol;
 	cyi[i] = sti * atol;
 	str = -csgni * zti;
@@ -417,161 +414,160 @@ void zbesi(double *zr, double *zi, double *fnu, int *kode, int *n,
              modified bessel function of the first kind
  ***author  amos, donald e., sandia national laboratories
  ***purpose  to compute i-bessel functions of complex argument
+
  ***description
 
-                    ***a double precision routine***
-         on kode=1, zbesi computes an n member sequence of complex
-         bessel functions cy(j) = I(fnu+j-1,z) for float, nonnegative
-         orders fnu+j-1, j=1,...,n and complex z in the cut plane
-         -pi < arg(z) <= pi. on kode=2, zbesi returns the scaled
-         functions
+	on kode=1, zbesi computes an n member sequence of complex
+	bessel functions cy(j) = I(fnu+j-1,z) for float, nonnegative
+	orders fnu+j-1, j=1,...,n and complex z in the cut plane
+	-pi < arg(z) <= pi.
 
-         cy(j) = exp(-abs(x)) * I(fnu+j-1,z)   j = 1,...,n , x=float(z)
+	on kode=2, zbesi returns the scaled functions
 
-         with the exponential growth removed in both the left and
-         right half planes for z to infinity. definitions and notation
-         are found in the nbs handbook of mathematical functions
-         (ref. 1).
+		cy(j) = exp(-abs(x)) * I(fnu+j-1,z)   j = 1,...,n , x=float(z)
 
-         input      zr,zi,fnu are double precision
-           zr,zi  - z=cmplx(zr,zi),  -pi < arg(z) <= pi
-           fnu    - order of initial I function, fnu >= 0
-           kode   - a parameter to indicate the scaling option
-              kode= 1  returns  cy(j) = I(fnu+j-1,z),              j=1,...,n
-                  = 2  returns  cy(j) = I(fnu+j-1,z)*exp(-abs(x)), j=1,...,n
+	with the exponential growth removed in both the left and
+	right half planes for z to infinity. definitions and notation
+	are found in the nbs handbook of mathematical functions
+	(ref. 1).
 
-           n      - number of members of the sequence, n >= 1
+	input      zr,zi,fnu are double precision
+	  zr,zi  - z=cmplx(zr,zi),  -pi < arg(z) <= pi
+	  fnu    - order of initial I function, fnu >= 0
+	  kode   - a parameter to indicate the scaling option
+	     kode= 1  returns  cy(j) = I(fnu+j-1,z),              j=1,...,n
+		 = 2  returns  cy(j) = I(fnu+j-1,z)*exp(-abs(x)), j=1,...,n
 
-         output     cyr,cyi are double precision
-           cyr,cyi- double precision vectors whose first n components
-                    contain float and imaginary parts for the sequence
-                    cy(j) = I(fnu+j-1,z)  or
-                    cy(j) = I(fnu+j-1,z)*exp(-abs(x))  j=1,...,n
-                    depending on kode, x=float(z)
-           nz     - number of components set to zero due to underflow,
-                    nz= 0   , normal return
-                    nz > 0 , last nz components of cy set to zero
-                              to underflow, cy(j) = cmplx(0,0)
-                              j = n-nz+1,...,n
-           ierr   - error flag
-                    ierr=0, normal return - computation completed
-                    ierr=1, input error   - no computation
-                    ierr=2, overflow      - no computation, float(z) too
-                            large on kode=1
-                    ierr=3, cabs(z) or fnu+n-1 large - computation done
-                            but losses of signifcance by argument
-                            reduction produce less than half of machine
-                            accuracy
-                    ierr=4, cabs(z) or fnu+n-1 too large - no computa-
-                            tion because of complete losses of signifi-
-                            cance by argument reduction
-                    ierr=5, error              - no computation,
-                            algorithm termination condition not met
+	  n      - number of members of the sequence, n >= 1
+
+	output     cyr,cyi are double precision
+	  cyr,cyi- double precision vectors whose first n components
+		   contain float and imaginary parts for the sequence
+		   cy(j) = I(fnu+j-1,z)  or
+		   cy(j) = I(fnu+j-1,z)*exp(-abs(x))  j=1,...,n
+		   depending on kode, x=float(z)
+	  nz     - number of components set to zero due to underflow,
+		   nz= 0   , normal return
+		   nz > 0 , last nz components of cy set to zero
+			     to underflow, cy(j) = cmplx(0,0)
+			     j = n-nz+1,...,n
+	  ierr   - error flag
+		   ierr=0, normal return - computation completed
+		   ierr=1, input error   - no computation
+		   ierr=2, overflow      - no computation, float(z) too
+			   large on kode=1
+		   ierr=3, cabs(z) or fnu+n-1 large - computation done
+			   but losses of signifcance by argument
+			   reduction produce less than half of machine
+			   accuracy
+		   ierr=4, cabs(z) or fnu+n-1 too large - no computa-
+			   tion because of complete losses of signifi-
+			   cance by argument reduction
+		   ierr=5, error              - no computation,
+			   algorithm termination condition not met
 
  ***long description
 
-         the computation is carried out by the power series for
-         small cabs(z), the asymptotic expansion for large cabs(z),
-         the miller algorithm normalized by the wronskian and a
-         neumann series for imtermediate magnitudes, and the
-         uniform asymptotic expansions for I(fnu,z) and J(fnu,z)
-         for large orders. backward recurrence is used to generate
-         sequences or reduce orders when necessary.
+	the computation is carried out by the power series for
+	small cabs(z), the asymptotic expansion for large cabs(z),
+	the miller algorithm normalized by the wronskian and a
+	neumann series for imtermediate magnitudes, and the
+	uniform asymptotic expansions for I(fnu,z) and J(fnu,z)
+	for large orders. backward recurrence is used to generate
+	sequences or reduce orders when necessary.
 
-         the calculations above are done in the right half plane and
-         continued into the left half plane by the formula
+	the calculations above are done in the right half plane and
+	continued into the left half plane by the formula
 
-         I(fnu,z*exp(m*pi)) = exp(m*pi*fnu)*I(fnu,z)  float(z) > 0.0
-                       m = +i or -i,  i**2=-1
+	 I(fnu,z*exp(m*pi)) = exp(m*pi*fnu)*I(fnu,z)  float(z) > 0.0
+		       m = +i or -i,  i^2=-1
 
-         for negative orders,the formula
+	for negative orders,the formula
 
-              I(-fnu,z) = I(fnu,z) + (2/pi)*sin(pi*fnu)*K(fnu,z)
+	      I(-fnu,z) = I(fnu,z) + (2/pi)*sin(pi*fnu)*K(fnu,z)
 
-         can be used. however,for large orders close to integers, the
-         the function changes radically. when fnu is a large positive
-         int,the magnitude of I(-fnu,z)=I(fnu,z) is a large
-         negative power of ten. but when fnu is not an int,
-         K(fnu,z) dominates in magnitude with a large positive power of
-         ten and the most that the second term can be reduced is by
-         unit roundoff from the coefficient. thus, wide changes can
-         occur within unit roundoff of a large int for fnu. here,
-         large means fnu > cabs(z).
+	can be used. however,for large orders close to integers, the
+	the function changes radically. when fnu is a large positive
+	int,the magnitude of I(-fnu,z)=I(fnu,z) is a large
+	negative power of ten. but when fnu is not an int,
+	K(fnu,z) dominates in magnitude with a large positive power of
+	ten and the most that the second term can be reduced is by
+	unit roundoff from the coefficient. thus, wide changes can
+	occur within unit roundoff of a large int for fnu. here,
+	large means fnu > cabs(z).
 
-         in most complex variable computation, one must evaluate ele-
-         mentary functions. when the magnitude of z or fnu+n-1 is
-         large, losses of significance by argument reduction occur.
-         consequently, if either one exceeds u1=sqrt(0.5/ur), then
-         losses exceeding half precision are likely and an error flag
-         ierr=3 is triggered where ur=dmax1(d1mach(4),1.0d-18) is
-         double precision unit roundoff limited to 18 digits precision.
-         if either is larger than u2=0.5/ur, then all significance is
-         lost and ierr=4. in order to use the int function, arguments
-         must be further restricted not to exceed the largest machine
-         int, u3=i1mach(9). thus, the magnitude of z and fnu+n-1 is
-         restricted by min(u2,u3). on 32 bit machines, u1,u2, and u3
-         are approximately 2.0e+3, 4.2e+6, 2.1e+9 in single precision
-         arithmetic and 1.3e+8, 1.8e+16, 2.1e+9 in double precision
-         arithmetic respectively. this makes u2 and u3 limiting in
-         their respective arithmetics. this means that one can expect
-         to retain, in the worst cases on 32 bit machines, no digits
-         in single and only 7 digits in double precision arithmetic.
-         similar considerations hold for other machines.
+	in most complex variable computation, one must evaluate ele-
+	mentary functions. when the magnitude of z or fnu+n-1 is
+	large, losses of significance by argument reduction occur.
+	consequently, if either one exceeds u1=sqrt(0.5/ur), then
+	losses exceeding half precision are likely and an error flag
+	ierr=3 is triggered where ur=dmax1(d1mach(4),1.0d-18) is
+	double precision unit roundoff limited to 18 digits precision.
+	if either is larger than u2=0.5/ur, then all significance is
+	lost and ierr=4. in order to use the int function, arguments
+	must be further restricted not to exceed the largest machine
+	int, u3=i1mach(9). thus, the magnitude of z and fnu+n-1 is
+	restricted by min(u2,u3). on 32 bit machines, u1,u2, and u3
+	are approximately 2.0e+3, 4.2e+6, 2.1e+9 in single precision
+	arithmetic and 1.3e+8, 1.8e+16, 2.1e+9 in double precision
+	arithmetic respectively. this makes u2 and u3 limiting in
+	their respective arithmetics. this means that one can expect
+	to retain, in the worst cases on 32 bit machines, no digits
+	in single and only 7 digits in double precision arithmetic.
+	similar considerations hold for other machines.
 
-         the approximate relative error in the magnitude of a complex
-         bessel function can be expressed by p*10**s where p=max(unit
-         roundoff,1.0e-18) is the nominal precision and 10**s repre-
-         sents the increase in error due to argument reduction in the
-         elementary functions. here, s=max(1,abs(log10(cabs(z))),
-         abs(log10(fnu))) approximately (i.e. s=max(1,abs(exponent of
-         cabs(z),abs(exponent of fnu)) ). however, the phase angle may
-         have only absolute accuracy. this is most likely to occur when
-         one component (in absolute value) is larger than the other by
-         several orders of magnitude. if one component is 10**k larger
-         than the other, then one can expect only max(abs(log10(p))-k,
-         0) significant digits; or, stated another way, when k exceeds
-         the exponent of p, no significant digits remain in the smaller
-         component. however, the phase angle retains absolute accuracy
-         because, in complex arithmetic with precision p, the smaller
-         component will not (as a rule) decrease below p times the
-         magnitude of the larger component. in these extreme cases,
-         the principal phase angle is on the order of +p, -p, pi/2-p,
-         or -pi/2+p.
+	the approximate relative error in the magnitude of a complex
+	bessel function can be expressed by p*10^s where p=max(unit
+	roundoff,1.0e-18) is the nominal precision and 10^s repre-
+	sents the increase in error due to argument reduction in the
+	elementary functions. here, s=max(1,abs(log10(cabs(z))),
+	abs(log10(fnu))) approximately (i.e. s=max(1,abs(exponent of
+	cabs(z),abs(exponent of fnu)) ). however, the phase angle may
+	have only absolute accuracy. this is most likely to occur when
+	one component (in absolute value) is larger than the other by
+	several orders of magnitude. if one component is 10^k larger
+	than the other, then one can expect only max(abs(log10(p))-k,
+	0) significant digits; or, stated another way, when k exceeds
+	the exponent of p, no significant digits remain in the smaller
+	component. however, the phase angle retains absolute accuracy
+	because, in complex arithmetic with precision p, the smaller
+	component will not (as a rule) decrease below p times the
+	magnitude of the larger component. in these extreme cases,
+	the principal phase angle is on the order of +p, -p, pi/2-p,
+	or -pi/2+p.
 
- ***references  handbook of mathematical functions by m. abramowitz
-                 and i. a. stegun, nbs ams series 55, u.s. dept. of
-                 commerce, 1955.
+ ***references
+	handbook of mathematical functions by m. abramowitz
+	  and i. a. stegun, nbs ams series 55, u.s. dept. of commerce, 1955.
 
-               computation of bessel functions of complex argument
-                 by d. e. amos, sand83-0083, may, 1983.
+	computation of bessel functions of complex argument
+	  by d. e. amos, sand83-0083, may, 1983.
 
-               computation of bessel functions of complex argument
-                 and large order by d. e. amos, sand83-0643, may, 1983
+	computation of bessel functions of complex argument
+	  and large order by d. e. amos, sand83-0643, may, 1983
 
-               a subroutine package for bessel functions of a complex
-                 argument and nonnegative order by d. e. amos, sand85-
-                 1018, may, 1985
+	a subroutine package for bessel functions of a complex
+	  argument and nonnegative order by d. e. amos, sand85-
+	  1018, may, 1985
 
-               a portable package for bessel functions of a complex
-                 argument and nonnegative order by d. e. amos, acm
-                 trans. math. software, vol. 12, no. 3, september 1986,
-                 pp 265-273.
+	a portable package for bessel functions of a complex
+	  argument and nonnegative order by d. e. amos, acm
+	  trans. math. software, vol. 12, no. 3, september 1986,
+	  pp 265-273.
 
  ***routines called  zbinu,zabs
  ***end prologue  zbesi
  */
-    /* Initialized data */
-    static double coner = 1.;
-    static double conei = 0.;
-
     /* Local variables */
-    static int nn, inu;
+    static int nn;
     static double fn, az, arg, sti,
 	zni, str, znr, atol, rtol, ascle, csgni, csgnr;
 
     /* complex cone,csgn,cw,cy,czero,z,zn */
 
     /* ***first executable statement  zbesi */
+    int verbose = *ierr;
+
     *ierr = 0;
     *nz = 0;
     if (*fnu < 0.) {
@@ -594,15 +590,14 @@ void zbesi(double *zr, double *zi, double *fnu, int *kode, int *n,
      exp(elim) > exp(alim)=exp(elim)*tol       are intervals near
      underflow and overflow limits where scaled arithmetic is done.
      rl is the lower boundary of the asymptotic expansion for large z.
-     dig = number of base 10 digits in tol = 10**(-dig).
+     dig = number of base 10 digits in tol = 10^(-dig).
      fnul is the lower boundary of the asymptotic series for large fnu.
      ----------------------------------------------------------------------- */
     double
 	tol = fmax2(DBL_EPSILON, 1e-18),
-	r1m5 = M_LOG10_2,
 	k    = fmin2(-DBL_MIN_EXP, DBL_MAX_EXP),
-	elim = (k * r1m5 - 3.) * 2.303,
-	aa = r1m5 * (DBL_MANT_DIG - 1),
+	elim = (k * M_LOG10_2 - 3.) * 2.303,
+	aa = M_LOG10_2 * (DBL_MANT_DIG - 1),
 	dig = fmin2(aa, 18.);
     aa *= 2.303;
     double
@@ -613,27 +608,27 @@ void zbesi(double *zr, double *zi, double *fnu, int *kode, int *n,
      test for proper range
  ----------------------------------------------------------------------- */
     az = zabs(*zr, *zi);
-    fn = *fnu + (double) ((float) (*n - 1));
+    fn = *fnu + (double) (*n - 1);
     aa = .5 / tol;
-    double bb = (double) ((float) INT_MAX) * .5;
+    double bb = (double) INT_MAX * .5;
     aa = fmin2(aa,bb);
-    if (az > aa) {
+    if(verbose) Rprintf("zbesi(z, nu=%g, kode=%d, n=%d): |z|= %g fn:=nu+n-1 =%g >?> %g = aa",
+			*fnu, *kode, *n, az, fn, aa);
+    if (az > aa || fn > aa) {
+	if(verbose) Rprintf(" *is* > aa --> L260, err code 4\n");
 	goto L260;
-    }
-    if (fn > aa) {
-	goto L260;
-    }
+    } else if(verbose) Rprintf("\n");
+
     aa = sqrt(aa);
-    if (az > aa) {
+    if(verbose) Rprintf(" |z| or fn  >?>  sqrt(aa) = %g", aa);
+    if (az > aa || fn > aa) {
+	if(verbose) Rprintf(" *is* larger ==>  code 3 \"warning\"\n");
 	*ierr = 3;
-    }
-    if (fn > aa) {
-	*ierr = 3;
-    }
+    } else if(verbose) Rprintf("\n");
     znr = *zr;
     zni = *zi;
-    csgnr = coner;
-    csgni = conei;
+    csgnr = 1.;
+    csgni = 0.;
     if (*zr >= 0.) {
 	goto L40;
     }
@@ -643,8 +638,8 @@ void zbesi(double *zr, double *zi, double *fnu, int *kode, int *n,
      calculate csgn=exp(fnu*pi*i) to minimize losses of significance
      when fnu is large
  ----------------------------------------------------------------------- */
-    inu = (int) ((float) (*fnu));
-    arg = (*fnu - (double) ((float) inu)) * pi;
+    int inu = (int) (*fnu);
+    arg = (*fnu - (double)inu) * pi;
     if (*zi < 0.) {
 	arg = -arg;
     }
@@ -658,17 +653,22 @@ void zbesi(double *zr, double *zi, double *fnu, int *kode, int *n,
 L40:
     *nz = zbinu(&znr, &zni, fnu, *kode, *n, cyr, cyi,
 		rl, fnul, tol, elim, alim);
+    if(verbose) Rprintf("*nz = %d = zbinu(...); *zr = %g >/< 0 ? ", *nz, *zr);
     if (*nz < 0) {
+	if(verbose) Rprintf("*nz < 0 --> L120\n");
 	goto L120;
     }
     if (*zr >= 0.) {
+	if(verbose) Rprintf("\n");
 	return;
-    }
+    } else if(verbose) Rprintf(" zr < 0: continuation on left half plane\n");
 /* -----------------------------------------------------------------------
      analytic continuation to the left half plane
  ----------------------------------------------------------------------- */
     nn = *n - *nz;
+    if(verbose) Rprintf("  nn := n - nz = %d  =?= 0: ", nn);
     if (nn == 0) {
+	if(verbose) Rprintf("\n");
 	return;
     }
     rtol = 1. / tol;
@@ -699,7 +699,7 @@ L120:
          *nz = 0;    *ierr = 2;    return;
 L130:    *nz = 0;    *ierr = 5;    return;
 L260:    *nz = 0;    *ierr = 4;    return;
-} /* zbesi */
+} /* zbesi ------------------------------------------------------------------------*/
 
 void zbesj(double *zr, double *zi, double *fnu, int *kode, int *n,
 	   double *cyr, double *cyi, int *nz, int *ierr)
@@ -709,146 +709,148 @@ void zbesj(double *zr, double *zi, double *fnu, int *kode, int *n,
  ***revision date  890801, 930101   (yymmdd)
  ***category no.  b5k
  ***keywords  j-bessel function,bessel function of complex argument,
-             bessel function of first kind
+	     bessel function of first kind
  ***author  amos, donald e., sandia national laboratories
  ***purpose  to compute the j-bessel function of a complex argument
+
  ***description
 
-                      ***a double precision routine***
-         on kode=1, zbesj computes an n member  sequence of complex
-         bessel functions cy(j) = J(fnu+j-1,z) for float, nonnegative
-         orders fnu+j-1, j=1,...,n and complex z in the cut plane
-         -pi < arg(z) <= pi. on kode=2, zbesj returns the scaled
-         functions
+	on kode=1, zbesj computes an n member  sequence of complex
+	bessel functions cy(j) = j(fnu+j-1,z) for float, nonnegative
+	orders fnu+j-1, j=1,...,n and complex z in the cut plane -pi < arg(z) <= pi.
 
-         cy(j)=exp(-abs(y))*J(fnu+j-1,z)   j = 1,...,n , y=aimag(z)
+	on kode=2, zbesj returns the scaled functions
 
-         which remove the exponential growth in both the upper and
-         lower half planes for z to infinity. definitions and notation
-         are found in the nbs handbook of mathematical functions
-         (ref. 1).
+		cy(j)=exp(-abs(y))*j(fnu+j-1,z)   j = 1,...,n , y=aimag(z)
 
-         input      zr,zi,fnu are double precision
-           zr,zi  - z=cmplx(zr,zi),  -pi < arg(z) <= pi
-           fnu    - order of initial j function, fnu >= 0
-           kode   - a parameter to indicate the scaling option
-                    kode= 1  returns
-                             cy(j)=J(fnu+j-1,z), j=1,...,n
-                        = 2  returns
-                             cy(j)=J(fnu+j-1,z)exp(-abs(y)), j=1,...,n
-           n      - number of members of the sequence, n >= 1
+	which remove the exponential growth in both the upper and
+	lower half planes for z to infinity. definitions and notation
+	are found in the nbs handbook of mathematical functions (ref. 1).
 
-         output     cyr,cyi are double precision
-           cyr,cyi- double precision vectors whose first n components
-                    contain float and imaginary parts for the sequence
-                    cy(j)=J(fnu+j-1,z)  or
-                    cy(j)=J(fnu+j-1,z)exp(-abs(y))  j=1,...,n
-                    depending on kode, y=aimag(z).
-           nz     - number of components set to zero due to underflow,
-                    nz= 0   , normal return
-                    nz > 0 , last nz components of cy set  zero due
-                              to underflow, cy(j)=cmplx(0,0),
-                              j = n-nz+1,...,n
-           ierr   - error flag
-                    ierr=0, normal return - computation completed
-                    ierr=1, input error   - no computation
-                    ierr=2, overflow      - no computation, aimag(z)
-                            too large on kode=1
-                    ierr=3, cabs(z) or fnu+n-1 large - computation done
-                            but losses of signifcance by argument
-                            reduction produce less than half of machine
-                            accuracy
-                    ierr=4, cabs(z) or fnu+n-1 too large - no computa-
-                            tion because of complete losses of signifi-
-                            cance by argument reduction
-                    ierr=5, error              - no computation,
-                            algorithm termination condition not met
+	input      zr,zi,fnu are double precision
+	   zr,zi  - z=cmplx(zr,zi),  -pi < arg(z) <= pi
+	   fnu    - order of initial j function, fnu >= 0
+	   kode   - a parameter to indicate the scaling option
+		    kode= 1  returns
+			     cy(j)=j(fnu+j-1,z), j=1,...,n
+			= 2  returns
+			     cy(j)=j(fnu+j-1,z)exp(-abs(y)), j=1,...,n
+	   n      - number of members of the sequence, n >= 1
+
+	output     cyr,cyi are double precision
+	   cyr,cyi- double precision vectors whose first n components
+		    contain float and imaginary parts for the sequence
+		    cy(j)=j(fnu+j-1,z)  or
+		    cy(j)=j(fnu+j-1,z)exp(-abs(y))  j=1,...,n
+		    depending on kode, y=aimag(z).
+	   nz     - number of components set to zero due to underflow,
+		    nz= 0   , normal return
+		    nz > 0 , last nz components of cy set  zero due
+			      to underflow, cy(j)=cmplx(0,0),
+			      j = n-nz+1,...,n
+	   ierr   - error flag
+		    ierr=0, normal return - computation completed
+		    ierr=1, input error   - no computation
+		    ierr=2, overflow      - no computation, aimag(z)
+			    too large on kode=1
+		    ierr=3, cabs(z) or fnu+n-1 large - computation done
+			    but losses of signifcance by argument
+			    reduction produce less than half of machine
+			    accuracy
+		    ierr=4, cabs(z) or fnu+n-1 too large - no computa-
+			    tion because of complete losses of signifi-
+			    cance by argument reduction
+		    ierr=5, error              - no computation,
+			    algorithm termination condition not met
 
  ***long description
 
-         the computation is carried out by the formula
+	the computation is carried out by the formula
 
-         J(fnu,z)=exp( fnu*pi*i/2)*I(fnu,-i*z)    aimag(z) >= 0.0
+	 j(fnu,z)=exp( fnu*pi*i/2)*i(fnu,-i*z)    aimag(z) >= 0.0
 
-         J(fnu,z)=exp(-fnu*pi*i/2)*I(fnu, i*z)    aimag(z) < 0.0
+	 j(fnu,z)=exp(-fnu*pi*i/2)*i(fnu, i*z)    aimag(z) < 0.0
 
-         where i**2 = -1 and I(fnu,z) is the i bessel function.
+	where i^2 = -1 and i(fnu,z) is the i bessel function.
 
-         for negative orders,the formula
+	For negative orders, the formula
 
-              J(-fnu,z) = J(fnu,z)*cos(pi*fnu) - Y(fnu,z)*sin(pi*fnu)
+	      j(-fnu,z) = j(fnu,z)*cos(pi*fnu) - y(fnu,z)*sin(pi*fnu)
 
-         can be used. however,for large orders close to integers, the
-         the function changes radically. when fnu is a large positive
-         int,the magnitude of J(-fnu,z)=J(fnu,z)*cos(pi*fnu) is a
-         large negative power of ten. but when fnu is not an int,
-         Y(fnu,z) dominates in magnitude with a large positive power of
-         ten and the most that the second term can be reduced is by
-         unit roundoff from the coefficient. thus, wide changes can
-         occur within unit roundoff of a large int for fnu. here,
-         large means fnu > cabs(z).
+	can be used. however,for large orders close to integers, the
+	the function changes radically. when fnu is a large positive
+	int,the magnitude of j(-fnu,z)=j(fnu,z)*cos(pi*fnu) is a
+	large negative power of ten. but when fnu is not an int,
+	y(fnu,z) dominates in magnitude with a large positive power of
+	ten and the most that the second term can be reduced is by
+	unit roundoff from the coefficient. thus, wide changes can
+	occur within unit roundoff of a large int for fnu. here,
+	large means fnu > cabs(z).
 
-         in most complex variable computation, one must evaluate ele-
-         mentary functions. when the magnitude of z or fnu+n-1 is
-         large, losses of significance by argument reduction occur.
-         consequently, if either one exceeds u1=sqrt(0.5/ur), then
-         losses exceeding half precision are likely and an error flag
-         ierr=3 is triggered where ur=dmax1(d1mach(4),1.0d-18) is
-         double precision unit roundoff limited to 18 digits precision.
-         if either is larger than u2=0.5/ur, then all significance is
-         lost and ierr=4. in order to use the int function, arguments
-         must be further restricted not to exceed the largest machine
-         int, u3=i1mach(9). thus, the magnitude of z and fnu+n-1 is
-         restricted by min(u2,u3). on 32 bit machines, u1,u2, and u3
-         are approximately 2.0e+3, 4.2e+6, 2.1e+9 in single precision
-         arithmetic and 1.3e+8, 1.8e+16, 2.1e+9 in double precision
-         arithmetic respectively. this makes u2 and u3 limiting in
-         their respective arithmetics. this means that one can expect
-         to retain, in the worst cases on 32 bit machines, no digits
-         in single and only 7 digits in double precision arithmetic.
-         similar considerations hold for other machines.
+	in most complex variable computation, one must evaluate ele-
+	mentary functions. when the magnitude of z or fnu+n-1 is
+	large, losses of significance by argument reduction occur.
+	consequently, if either one exceeds u1=sqrt(0.5/ur), then
+	losses exceeding half precision are likely and an error flag
+	ierr=3 is triggered where ur=dmax1(d1mach(4),1.0d-18) is
+	double precision unit roundoff limited to 18 digits precision.
+	if either is larger than u2=0.5/ur, then all significance is
+	lost and ierr=4. in order to use the int function, arguments
+	must be further restricted not to exceed the largest machine
+	int, u3=i1mach(9). thus, the magnitude of z and fnu+n-1 is
+	restricted by min(u2,u3). on 32 bit machines, u1,u2, and u3
+	are approximately 2.0e+3, 4.2e+6, 2.1e+9 in single precision
+	arithmetic and 1.3e+8, 1.8e+16, 2.1e+9 in double precision
+	arithmetic respectively. this makes u2 and u3 limiting in
+	their respective arithmetics. this means that one can expect
+	to retain, in the worst cases on 32 bit machines, no digits
+	in single and only 7 digits in double precision arithmetic.
+	similar considerations hold for other machines.
 
-         the approximate relative error in the magnitude of a complex
-         bessel function can be expressed by p*10**s where p=max(unit
-         roundoff,1.0e-18) is the nominal precision and 10**s repre-
-         sents the increase in error due to argument reduction in the
-         elementary functions. here, s=max(1,abs(log10(cabs(z))),
-         abs(log10(fnu))) approximately (i.e. s=max(1,abs(exponent of
-         cabs(z),abs(exponent of fnu)) ). however, the phase angle may
-         have only absolute accuracy. this is most likely to occur when
-         one component (in absolute value) is larger than the other by
-         several orders of magnitude. if one component is 10**k larger
-         than the other, then one can expect only max(abs(log10(p))-k,
-         0) significant digits; or, stated another way, when k exceeds
-         the exponent of p, no significant digits remain in the smaller
-         component. however, the phase angle retains absolute accuracy
-         because, in complex arithmetic with precision p, the smaller
-         component will not (as a rule) decrease below p times the
-         magnitude of the larger component. in these extreme cases,
-         the principal phase angle is on the order of +p, -p, pi/2-p,
-         or -pi/2+p.
+	the approximate relative error in the magnitude of a complex
+	bessel function can be expressed by p*10^s where p=max(unit
+	roundoff,1.0e-18) is the nominal precision and 10^s repre-
+	sents the increase in error due to argument reduction in the
+	elementary functions. here, s=max(1,abs(log10(cabs(z))),
+	abs(log10(fnu))) approximately (i.e. s=max(1,abs(exponent of
+	cabs(z),abs(exponent of fnu)) ). however, the phase angle may
+	have only absolute accuracy. this is most likely to occur when
+	one component (in absolute value) is larger than the other by
+	several orders of magnitude. if one component is 10^k larger
+	than the other, then one can expect only max(abs(log10(p))-k,
+	0) significant digits; or, stated another way, when k exceeds
+	the exponent of p, no significant digits remain in the smaller
+	component. however, the phase angle retains absolute accuracy
+	because, in complex arithmetic with precision p, the smaller
+	component will not (as a rule) decrease below p times the
+	magnitude of the larger component. in these extreme cases,
+	the principal phase angle is on the order of +p, -p, pi/2-p,
+	or -pi/2+p.
 
- ***references  handbook of mathematical functions by m. abramowitz
-                 and i. a. stegun, nbs ams series 55, u.s. dept. of
-                 commerce, 1955.
+ ***references
+	handbook of mathematical functions by m. abramowitz
+	  and i. a. stegun, nbs ams series 55, u.s. dept. of
+	  commerce, 1955.
 
-               computation of bessel functions of complex argument
-                 by d. e. amos, sand83-0083, may, 1983.
+	computation of bessel functions of complex argument
+	  by d. e. amos, sand83-0083, may, 1983.
 
-               computation of bessel functions of complex argument
-                 and large order by d. e. amos, sand83-0643, may, 1983
+	computation of bessel functions of complex argument
+	  and large order by d. e. amos, sand83-0643, may, 1983
 
-               a subroutine package for bessel functions of a complex
-                 argument and nonnegative order by d. e. amos, sand85-
-                 1018, may, 1985
+	a subroutine package for bessel functions of a complex
+	  argument and nonnegative order by d. e. amos, sand85-
+	  1018, may, 1985
 
-               a portable package for bessel functions of a complex
-                 argument and nonnegative order by d. e. amos, acm
-                 trans. math. software, vol. 12, no. 3, september 1986,
-                 pp 265-273.
+	a portable package for bessel functions of a complex
+	  argument and nonnegative order by d. e. amos, acm
+	  trans. math. software, vol. 12, no. 3, september 1986,
+	  pp 265-273.
 
  ***routines called  zbinu, zabs
  ***end prologue  zbesj */
+
+    int verbose = *ierr;
 
     *nz = 0;
     if (*fnu < 0. || *kode < 1 || *kode > 2 || *n < 1) {
@@ -864,15 +866,14 @@ void zbesj(double *zr, double *zi, double *fnu, int *kode, int *n,
      exp(elim) > exp(alim)=exp(elim)*tol       are intervals near
      underflow and overflow limits where scaled arithmetic is done.
      rl is the lower boundary of the asymptotic expansion for large z.
-     dig = number of base 10 digits in tol = 10**(-dig).
+     dig = number of base 10 digits in tol = 10^(-dig).
      fnul is the lower boundary of the asymptotic series for large fnu.
      ----------------------------------------------------------------------- */
     double
 	tol = fmax2(DBL_EPSILON, 1e-18),
-	r1m5 = M_LOG10_2,
 	k    = fmin2(-DBL_MIN_EXP, DBL_MAX_EXP),
-	elim = (k * r1m5 - 3.) * 2.303,
-	aa = r1m5 * (DBL_MANT_DIG - 1),
+	elim = (k * M_LOG10_2 - 3.) * 2.303,
+	aa = M_LOG10_2 * (DBL_MANT_DIG - 1),
 	dig = fmin2(aa, 18.);
     aa *= 2.303;
     double
@@ -883,10 +884,12 @@ void zbesj(double *zr, double *zi, double *fnu, int *kode, int *n,
      test for proper range
  ----------------------------------------------------------------------- */
     double az = zabs(*zr, *zi),
-	fn = *fnu + (double) ((float) (*n - 1)),
-	bb = (double) ((float) INT_MAX) * .5;
+	fn = *fnu + (double) (*n - 1),
+	bb = (double) INT_MAX * .5;
     aa = .5 / tol;
     aa = fmin2(aa,bb);
+    if(verbose) Rprintf("zbesj(z, nu=%g, n=%d): |z|=%g fn:=nu+n-1 =%g  >?> %g = aa\n",
+			*fnu, *n, az, fn, aa);
     if (az > aa || fn > aa) { // goto L260 -- L260:
 	*nz = 0;	*ierr = 4;	return;
     }
@@ -899,11 +902,11 @@ void zbesj(double *zr, double *zi, double *fnu, int *kode, int *n,
      calculate csgn=exp(fnu*hpi*i) to minimize losses of significance
      when fnu is large
  ----------------------------------------------------------------------- */
-    int inu = (int) ((float) (*fnu)),
+    int inu = (int) *fnu,
 	inuh = inu / 2,
 	ir = inu - (inuh << 1);
     double cii = 1.,
-	arg = (*fnu - (double) ((float) (inu - ir))) * hpi,
+	arg = (*fnu - (double) (inu - ir)) * hpi,
 	csgnr = cos(arg),
 	csgni = sin(arg);
     if (inuh % 2) { // L40:
@@ -977,145 +980,147 @@ void zbesk(double *zr, double *zi, double *fnu, int *kode, int *n,
              bessel function of the third kind
  ***author  amos, donald e., sandia national laboratories
  ***purpose  to compute k-bessel functions of complex argument
+
  ***description
 
-                      ***a double precision routine***
+	on kode=1, zbesk computes an n member sequence of complex
+	bessel functions cy(j)=K(fnu+j-1,z) for float, nonnegative
+	orders fnu+j-1, j=1,...,n and complex z != cmplx(0.0,0.0)
+	in the cut plane -pi < arg(z) <= pi.
 
-         on kode=1, zbesk computes an n member sequence of complex
-         bessel functions cy(j)=K(fnu+j-1,z) for float, nonnegative
-         orders fnu+j-1, j=1,...,n and complex z != cmplx(0.0,0.0)
-         in the cut plane -pi < arg(z) <= pi. on kode=2, zbesk
-         returns the scaled k functions,
+	on kode=2, zbesk returns the scaled k functions,
 
-         cy(j)=exp(z)*K(fnu+j-1,z) , j=1,...,n,
+		cy(j)=exp(z)*K(fnu+j-1,z) , j=1,...,n,
 
-         which remove the exponential behavior in both the left and
-         right half planes for z to infinity. definitions and
-         notation are found in the nbs handbook of mathematical
-         functions (ref. 1).
+	which remove the exponential behavior in both the left and
+	right half planes for z to infinity.
 
-         input      zr,zi,fnu are double precision
-           zr,zi  - z=cmplx(zr,zi), z != cmplx(0,0),
-                    -pi < arg(z) <= pi
-           fnu    - order of initial k function, fnu >= 0
-           n      - number of members of the sequence, n >= 1
-           kode   - a parameter to indicate the scaling option
-                    kode= 1  returns
-                             cy(j)=K(fnu+j-1,z), j=1,...,n
-                        = 2  returns
-                             cy(j)=K(fnu+j-1,z)*exp(z), j=1,...,n
+	definitions and notation are found in the nbs handbook of mathematical functions (ref. 1).
 
-         output     cyr,cyi are double precision
-           cyr,cyi- double precision vectors whose first n components
-                    contain float and imaginary parts for the sequence
-                    cy(j)=K(fnu+j-1,z), j=1,...,n or
-                    cy(j)=K(fnu+j-1,z)*exp(z), j=1,...,n
-                    depending on kode
-           nz     - number of components set to zero due to underflow.
-                    nz= 0   , normal return
-                    nz > 0 , first nz components of cy set to zero due
-                              to underflow, cy(j)=cmplx(0,0),
-                              j=1,...,n when x >= 0.0. when x < 0.0
-                              nz states only the number of underflows
-                              in the sequence.
+	input      zr,zi,fnu are double precision
+	  zr,zi  - z=cmplx(zr,zi), z != cmplx(0,0),
+		   -pi < arg(z) <= pi
+	  fnu    - order of initial k function, fnu >= 0
+	  n      - number of members of the sequence, n >= 1
+	  kode   - a parameter to indicate the scaling option
+		   kode= 1  returns
+			    cy(j)=K(fnu+j-1,z), j=1,...,n
+		       = 2  returns
+			    cy(j)=K(fnu+j-1,z)*exp(z), j=1,...,n
 
-           ierr   - error flag
-                    ierr=0, normal return - computation completed
-                    ierr=1, input error   - no computation
-                    ierr=2, overflow      - no computation, fnu is
-                            too large or cabs(z) is too small or both
-                    ierr=3, cabs(z) or fnu+n-1 large - computation done
-                            but losses of signifcance by argument
-                            reduction produce less than half of machine
-                            accuracy
-                    ierr=4, cabs(z) or fnu+n-1 too large - no computa-
-                            tion because of complete losses of signifi-
-                            cance by argument reduction
-                    ierr=5, error              - no computation,
-                            algorithm termination condition not met
+	output     cyr,cyi are double precision
+	  cyr,cyi- double precision vectors whose first n components
+		   contain float and imaginary parts for the sequence
+		   cy(j)=K(fnu+j-1,z), j=1,...,n or
+		   cy(j)=K(fnu+j-1,z)*exp(z), j=1,...,n
+		   depending on kode
+	  nz     - number of components set to zero due to underflow.
+		   nz= 0   , normal return
+		   nz > 0 , first nz components of cy set to zero due
+			     to underflow, cy(j)=cmplx(0,0),
+			     j=1,...,n when x >= 0.0. when x < 0.0
+			     nz states only the number of underflows
+			     in the sequence.
+
+	  ierr   - error flag
+		   ierr=0, normal return - computation completed
+		   ierr=1, input error   - no computation
+		   ierr=2, overflow      - no computation, fnu is
+			   too large or cabs(z) is too small or both
+		   ierr=3, cabs(z) or fnu+n-1 large - computation done
+			   but losses of signifcance by argument
+			   reduction produce less than half of machine
+			   accuracy
+		   ierr=4, cabs(z) or fnu+n-1 too large - no computa-
+			   tion because of complete losses of signifi-
+			   cance by argument reduction
+		   ierr=5, error              - no computation,
+			   algorithm termination condition not met
 
  ***long description
 
-         equations of the reference are implemented for small orders
-         dnu and dnu+1.0 in the right half plane x >= 0.0. forward
-         recurrence generates higher orders. k is continued to the left
-         half plane by the relation
+	equations of the reference are implemented for small orders
+	dnu and dnu+1.0 in the right half plane x >= 0.0. forward
+	recurrence generates higher orders. k is continued to the left
+	half plane by the relation
 
-         K(fnu,z*exp(mp)) = exp(-mp*fnu)*K(fnu,z)-mp*I(fnu,z)
-         mp=mr*pi*i, mr=+1 or -1, re(z) > 0, i**2=-1
+	K(fnu,z*exp(mp)) = exp(-mp*fnu)*K(fnu,z)-mp*I(fnu,z)
+	mp=mr*pi*i, mr=+1 or -1, re(z) > 0, i^2=-1
 
-         where I(fnu,z) is the j bessel function.
+	where I(fnu,z) is the j bessel function.
 
-         for large orders, fnu > fnul, the k function is computed
-         by means of its uniform asymptotic expansions.
+	for large orders, fnu > fnul, the k function is computed
+	by means of its uniform asymptotic expansions.
 
-         for negative orders, the formula
+	for negative orders, the formula
 
-                       K(-fnu,z) = K(fnu,z)
+		      K(-fnu,z) = K(fnu,z)
 
-         can be used.
+	can be used.
 
-         zbesk assumes that a significant digit sinh(x) function is
-         available.
+	zbesk assumes that a significant digit sinh(x) function is
+	available.
 
-         in most complex variable computation, one must evaluate ele-
-         mentary functions. when the magnitude of z or fnu+n-1 is
-         large, losses of significance by argument reduction occur.
-         consequently, if either one exceeds u1=sqrt(0.5/ur), then
-         losses exceeding half precision are likely and an error flag
-         ierr=3 is triggered where ur=dmax1(d1mach(4),1.0d-18) is
-         double precision unit roundoff limited to 18 digits precision.
-         if either is larger than u2=0.5/ur, then all significance is
-         lost and ierr=4. in order to use the int function, arguments
-         must be further restricted not to exceed the largest machine
-         int, u3=i1mach(9). thus, the magnitude of z and fnu+n-1 is
-         restricted by min(u2,u3). on 32 bit machines, u1,u2, and u3
-         are approximately 2.0e+3, 4.2e+6, 2.1e+9 in single precision
-         arithmetic and 1.3e+8, 1.8e+16, 2.1e+9 in double precision
-         arithmetic respectively. this makes u2 and u3 limiting in
-         their respective arithmetics. this means that one can expect
-         to retain, in the worst cases on 32 bit machines, no digits
-         in single and only 7 digits in double precision arithmetic.
-         similar considerations hold for other machines.
+	in most complex variable computation, one must evaluate ele-
+	mentary functions. when the magnitude of z or fnu+n-1 is
+	large, losses of significance by argument reduction occur.
+	consequently, if either one exceeds u1=sqrt(0.5/ur), then
+	losses exceeding half precision are likely and an error flag
+	ierr=3 is triggered where ur=dmax1(d1mach(4),1.0d-18) is
+	double precision unit roundoff limited to 18 digits precision.
+	if either is larger than u2=0.5/ur, then all significance is
+	lost and ierr=4. in order to use the int function, arguments
+	must be further restricted not to exceed the largest machine
+	int, u3=i1mach(9). thus, the magnitude of z and fnu+n-1 is
+	restricted by min(u2,u3). on 32 bit machines, u1,u2, and u3
+	are approximately 2.0e+3, 4.2e+6, 2.1e+9 in single precision
+	arithmetic and 1.3e+8, 1.8e+16, 2.1e+9 in double precision
+	arithmetic respectively. this makes u2 and u3 limiting in
+	their respective arithmetics. this means that one can expect
+	to retain, in the worst cases on 32 bit machines, no digits
+	in single and only 7 digits in double precision arithmetic.
+	similar considerations hold for other machines.
 
-         the approximate relative error in the magnitude of a complex
-         bessel function can be expressed by p*10**s where p=max(unit
-         roundoff,1.0e-18) is the nominal precision and 10**s repre-
-         sents the increase in error due to argument reduction in the
-         elementary functions. here, s=max(1,abs(log10(cabs(z))),
-         abs(log10(fnu))) approximately (i.e. s=max(1,abs(exponent of
-         cabs(z),abs(exponent of fnu)) ). however, the phase angle may
-         have only absolute accuracy. this is most likely to occur when
-         one component (in absolute value) is larger than the other by
-         several orders of magnitude. if one component is 10**k larger
-         than the other, then one can expect only max(abs(log10(p))-k,
-         0) significant digits; or, stated another way, when k exceeds
-         the exponent of p, no significant digits remain in the smaller
-         component. however, the phase angle retains absolute accuracy
-         because, in complex arithmetic with precision p, the smaller
-         component will not (as a rule) decrease below p times the
-         magnitude of the larger component. in these extreme cases,
-         the principal phase angle is on the order of +p, -p, pi/2-p,
-         or -pi/2+p.
+	the approximate relative error in the magnitude of a complex
+	bessel function can be expressed by p*10^s where p=max(unit
+	roundoff,1.0e-18) is the nominal precision and 10^s repre-
+	sents the increase in error due to argument reduction in the
+	elementary functions. here, s=max(1,abs(log10(cabs(z))),
+	abs(log10(fnu))) approximately (i.e. s=max(1,abs(exponent of
+	cabs(z),abs(exponent of fnu)) ). however, the phase angle may
+	have only absolute accuracy. this is most likely to occur when
+	one component (in absolute value) is larger than the other by
+	several orders of magnitude. if one component is 10^k larger
+	than the other, then one can expect only max(abs(log10(p))-k,
+	0) significant digits; or, stated another way, when k exceeds
+	the exponent of p, no significant digits remain in the smaller
+	component. however, the phase angle retains absolute accuracy
+	because, in complex arithmetic with precision p, the smaller
+	component will not (as a rule) decrease below p times the
+	magnitude of the larger component. in these extreme cases,
+	the principal phase angle is on the order of +p, -p, pi/2-p,
+	or -pi/2+p.
 
- ***references  handbook of mathematical functions by m. abramowitz
-                 and i. a. stegun, nbs ams series 55, u.s. dept. of
-                 commerce, 1955.
+ ***references
 
-               computation of bessel functions of complex argument
-                 by d. e. amos, sand83-0083, may, 1983.
+	handbook of mathematical functions by m. abramowitz
+	  and i. a. stegun, nbs ams series 55, u.s. dept. of
+	  commerce, 1955.
 
-               computation of bessel functions of complex argument
-                 and large order by d. e. amos, sand83-0643, may, 1983.
+	computation of bessel functions of complex argument
+	  by d. e. amos, sand83-0083, may, 1983.
 
-               a subroutine package for bessel functions of a complex
-                 argument and nonnegative order by d. e. amos, sand85-
-                 1018, may, 1985
+	computation of bessel functions of complex argument
+	  and large order by d. e. amos, sand83-0643, may, 1983.
 
-               a portable package for bessel functions of a complex
-                 argument and nonnegative order by d. e. amos, acm
-                 trans. math. software, vol. 12, no. 3, september 1986,
-                 pp 265-273.
+	a subroutine package for bessel functions of a complex
+	  argument and nonnegative order by d. e. amos, sand85-
+	  1018, may, 1985
+
+	a portable package for bessel functions of a complex
+	  argument and nonnegative order by d. e. amos, acm
+	  trans. math. software, vol. 12, no. 3, september 1986,
+	  pp 265-273.
 
  ***routines called  zacon,zbknu,zbunk,zuoik,zabs
  ***end prologue  zbesk
@@ -1144,15 +1149,14 @@ void zbesk(double *zr, double *zi, double *fnu, int *kode, int *n,
      exp(elim) > exp(alim)=exp(elim)*tol       are intervals near
      underflow and overflow limits where scaled arithmetic is done.
      rl is the lower boundary of the asymptotic expansion for large z.
-     dig = number of base 10 digits in tol = 10**(-dig).
+     dig = number of base 10 digits in tol = 10^(-dig).
      fnul is the lower boundary of the asymptotic series for large fnu
  ----------------------------------------------------------------------- */
     double
 	tol = fmax2(DBL_EPSILON, 1e-18),        // = DBL_EPSILON = 2.22..e-16
-	r1m5 = M_LOG10_2,
 	k    = fmin2(-DBL_MIN_EXP, DBL_MAX_EXP),// = 1021
-	elim = (k * r1m5 - 3.) * 2.303,         // = 700.92179369444591
-	aa = r1m5 * (DBL_MANT_DIG - 1),
+	elim = (k * M_LOG10_2 - 3.) * 2.303,    // = 700.92179369444591
+	aa = M_LOG10_2 * (DBL_MANT_DIG - 1),
 	dig = fmin2(aa, 18.);                   // = 15.653559774527022
     aa *= 2.303;
     double
@@ -1167,21 +1171,26 @@ void zbesk(double *zr, double *zi, double *fnu, int *kode, int *n,
 	fn = *fnu + (double) (nn - 1),
 	bb = .5 * (double) INT_MAX;
     aa = fmin2(.5 / tol, bb);			// = 1073741823.5
+    if(verbose) Rprintf("zbesk(): .5 / tol= %g, dig= %g (=? 15.65355..); fnul= %g (=? 85.921...)\n",
+			.5 / tol, dig, fnul);
+    if(verbose) Rprintf("zbesk(z, nu=%g, n=%d): |z|= %g fn:=nu+n-1= %g  >?> %g = aa",
+			*fnu, nn, az, fn, aa);
     if (az > aa || fn > aa) { // L260:
 	*nz = 0;	*ierr = 4;	return;
     }
     aa = sqrt(aa);				// = 32767.999992..
     if (az > aa || fn > aa) {
 	*ierr = 3;
-	if(verbose) Rprintf("zbesk():  |z| or nu+n-1 too large --> ierr=3\n");
-    }
+	if(verbose) Rprintf("|z| or fn too large --> ierr=3 (warn)");
+    } ; if(verbose) Rprintf("\n");
 /* -----------------------------------------------------------------------
      overflow test on the last member of the sequence
    ----------------------------------------------------------------------- */
-    if (az < ufl) {
-	goto L_err_2;
+    if (az < DBL_MIN * 1e3) {
+	goto L_err_2; // |z| very small -- FIXME: treat as z = 0 !
     }
     if (*fnu > fnul) { // nu > 85.92 ..
+	if(verbose) Rprintf("nu > fnul = %g  --> L80\n", fnul);
 	goto L80;
     }
     if (fn > 2.) { // L50:
@@ -1288,142 +1297,143 @@ void zbesy(double *zr, double *zi, double *fnu,
              bessel function of second kind
  ***author  amos, donald e., sandia national laboratories
  ***purpose  to compute the y-bessel function of a complex argument
+
  ***description
 
-                      ***a double precision routine***
+	on kode=1, zbesy computes an n member sequence of complex
+	bessel functions cy(j)=Y(fnu+j-1,z) for float, nonnegative
+	orders fnu+j-1, j=1,...,n and complex z in the cut plane -pi < arg(z) <= pi.
 
-         on kode=1, zbesy computes an n member sequence of complex
-         bessel functions cy(j)=Y(fnu+j-1,z) for float, nonnegative
-         orders fnu+j-1, j=1,...,n and complex z in the cut plane
-         -pi < arg(z) <= pi. on kode=2, zbesy returns the scaled
-         functions
+	on kode=2, zbesy returns the scaled functions
 
-         cy(j)=exp(-abs(y))*Y(fnu+j-1,z)   j = 1,...,n , y=aimag(z)
+		cy(j)=exp(-abs(y))*Y(fnu+j-1,z)   j = 1,...,n , y=aimag(z)
 
-         which remove the exponential growth in both the upper and
-         lower half planes for z to infinity. definitions and notation
-         are found in the nbs handbook of mathematical functions
-         (ref. 1).
+	which remove the exponential growth in both the upper and
+	lower half planes for z to infinity. definitions and notation
+	are found in the nbs handbook of mathematical functions
+	(ref. 1).
 
-         input      zr,zi,fnu are double precision
-           zr,zi  - z=cmplx(zr,zi), z != cmplx(0,0),
-                    -pi < arg(z) <= pi
-           fnu    - order of initial y function, fnu >= 0
-           kode   - a parameter to indicate the scaling option
-                    kode= 1  returns cy(j) = Y(fnu+j-1,z),              j=1,...,n
-                        = 2  returns cy(j) = Y(fnu+j-1,z)*exp(-abs(y)), j=1,...,n
-                                             where y = aimag(z)
-           n      - number of members of the sequence, n >= 1
-           cwrkr, - double precision work vectors of dimension at
-           cwrki    at least n
+	input      zr,zi,fnu are double precision
+	  zr,zi  - z=cmplx(zr,zi), z != cmplx(0,0),
+		   -pi < arg(z) <= pi
+	  fnu    - order of initial y function, fnu >= 0
+	  kode   - a parameter to indicate the scaling option
+		   kode= 1  returns cy(j) = Y(fnu+j-1,z),              j=1,...,n
+		       = 2  returns cy(j) = Y(fnu+j-1,z)*exp(-abs(y)), j=1,...,n
+					    where y = aimag(z)
+	  n      - number of members of the sequence, n >= 1
+	  cwrkr, - double precision work vectors of dimension at
+	  cwrki    at least n
 
-         output     cyr,cyi are double precision
-           cyr,cyi- double precision vectors whose first n components
-                    contain float and imaginary parts for the sequence
-                    cy(j), j = 1..n, see above
+	output     cyr,cyi are double precision
+	  cyr,cyi- double precision vectors whose first n components
+		   contain float and imaginary parts for the sequence
+		   cy(j), j = 1..n, see above
 
-           nz     - nz = 0 , a normal return
-                    nz > 0 , nz components of cy set to zero due to
-		             underflow (generally on kode=2)
-           ierr   - error flag
-                    ierr=0, normal return - computation completed
-                    ierr=1, input error   - no computation
-                    ierr=2, overflow      - no computation, fnu is
-                            too large or cabs(z) is too small or both
-                    ierr=3, cabs(z) or fnu+n-1 large - computation done
-                            but losses of signifcance by argument
-                            reduction produce less than half of machine
-                            accuracy
-                    ierr=4, cabs(z) or fnu+n-1 too large - no computa-
-                            tion because of complete losses of signifi-
-                            cance by argument reduction
-                    ierr=5, error              - no computation,
-                            algorithm termination condition not met
+	  nz     - nz = 0 , a normal return
+		   nz > 0 , nz components of cy set to zero due to
+			    underflow (generally on kode=2)
+	  ierr   - error flag
+		   ierr=0, normal return - computation completed
+		   ierr=1, input error   - no computation
+		   ierr=2, overflow      - no computation, fnu is
+			   too large or cabs(z) is too small or both
+		   ierr=3, cabs(z) or fnu+n-1 large - computation done
+			   but losses of signifcance by argument
+			   reduction produce less than half of machine
+			   accuracy
+		   ierr=4, cabs(z) or fnu+n-1 too large - no computa-
+			   tion because of complete losses of signifi-
+			   cance by argument reduction
+		   ierr=5, error              - no computation,
+			   algorithm termination condition not met
 
  ***long description
 
-         the computation is carried out in terms of the I(fnu,z) and
-         K(fnu,z) bessel functions in the right half plane by
+	the computation is carried out in terms of the I(fnu,z) and
+	K(fnu,z) bessel functions in the right half plane by
 
-             Y(fnu,z) = i*cc*I(fnu,arg) - (2/pi)*conjg(cc)*K(fnu,arg)
+	    Y(fnu,z) = i*cc*I(fnu,arg) - (2/pi)*conjg(cc)*K(fnu,arg)
 
-             Y(fnu,z) = conjg(Y(fnu,conjg(z)))
+	    Y(fnu,z) = conjg(Y(fnu,conjg(z)))
 
-         for aimag(z) >= 0 and aimag(z) < 0 respectively, where
-         cc=exp(i*pi*fnu/2), arg=z*exp(-i*pi/2) and i**2=-1.
+	for aimag(z) >= 0 and aimag(z) < 0 respectively, where
+	cc=exp(i*pi*fnu/2), arg=z*exp(-i*pi/2) and i^2=-1.
 
-         for negative orders,the formula
+	for negative orders,the formula
 
-              Y(-fnu,z) = Y(fnu,z)*cos(pi*fnu) + J(fnu,z)*sin(pi*fnu)
+	     Y(-fnu,z) = Y(fnu,z)*cos(pi*fnu) + J(fnu,z)*sin(pi*fnu)
 
-         can be used. however,for large orders close to half odd
-         integers the function changes radically. when fnu is a large
-         positive half odd int,the magnitude of Y(-fnu,z)=J(fnu,z)*
-         sin(pi*fnu) is a large negative power of ten. but when fnu is
-         not a half odd int, Y(fnu,z) dominates in magnitude with a
-         large positive power of ten and the most that the second term
-         can be reduced is by unit roundoff from the coefficient. thus,
-         wide changes can occur within unit roundoff of a large half
-         odd int. here, large means fnu > cabs(z).
+	can be used. however,for large orders close to half odd
+	integers the function changes radically. when fnu is a large
+	positive half odd int,the magnitude of Y(-fnu,z)=J(fnu,z)*
+	sin(pi*fnu) is a large negative power of ten. but when fnu is
+	not a half odd int, Y(fnu,z) dominates in magnitude with a
+	large positive power of ten and the most that the second term
+	can be reduced is by unit roundoff from the coefficient. thus,
+	wide changes can occur within unit roundoff of a large half
+	odd int. here, large means fnu > cabs(z).
 
-         in most complex variable computation, one must evaluate ele-
-         mentary functions. when the magnitude of z or fnu+n-1 is
-         large, losses of significance by argument reduction occur.
-         consequently, if either one exceeds u1=sqrt(0.5/ur), then
-         losses exceeding half precision are likely and an error flag
-         ierr=3 is triggered where ur=dmax1(d1mach(4),1.0d-18) is
-         double precision unit roundoff limited to 18 digits precision.
-         if either is larger than u2=0.5/ur, then all significance is
-         lost and ierr=4. in order to use the int function, arguments
-         must be further restricted not to exceed the largest machine
-         int, u3=i1mach(9). thus, the magnitude of z and fnu+n-1 is
-         restricted by min(u2,u3). on 32 bit machines, u1,u2, and u3
-         are approximately 2.0e+3, 4.2e+6, 2.1e+9 in single precision
-         arithmetic and 1.3e+8, 1.8e+16, 2.1e+9 in double precision
-         arithmetic respectively. this makes u2 and u3 limiting in
-         their respective arithmetics. this means that one can expect
-         to retain, in the worst cases on 32 bit machines, no digits
-         in single and only 7 digits in double precision arithmetic.
-         similar considerations hold for other machines.
+	in most complex variable computation, one must evaluate ele-
+	mentary functions. when the magnitude of z or fnu+n-1 is
+	large, losses of significance by argument reduction occur.
+	consequently, if either one exceeds u1=sqrt(0.5/ur), then
+	losses exceeding half precision are likely and an error flag
+	ierr=3 is triggered where ur=dmax1(d1mach(4),1.0d-18) is
+	double precision unit roundoff limited to 18 digits precision.
+	if either is larger than u2=0.5/ur, then all significance is
+	lost and ierr=4. in order to use the int function, arguments
+	must be further restricted not to exceed the largest machine
+	int, u3=i1mach(9). thus, the magnitude of z and fnu+n-1 is
+	restricted by min(u2,u3). on 32 bit machines, u1,u2, and u3
+	are approximately 2.0e+3, 4.2e+6, 2.1e+9 in single precision
+	arithmetic and 1.3e+8, 1.8e+16, 2.1e+9 in double precision
+	arithmetic respectively. this makes u2 and u3 limiting in
+	their respective arithmetics. this means that one can expect
+	to retain, in the worst cases on 32 bit machines, no digits
+	in single and only 7 digits in double precision arithmetic.
+	similar considerations hold for other machines.
 
-         the approximate relative error in the magnitude of a complex
-         bessel function can be expressed by p*10**s where p=max(unit
-         roundoff,1.0e-18) is the nominal precision and 10**s repre-
-         sents the increase in error due to argument reduction in the
-         elementary functions. here, s=max(1,abs(log10(cabs(z))),
-         abs(log10(fnu))) approximately (i.e. s=max(1,abs(exponent of
-         cabs(z),abs(exponent of fnu)) ). however, the phase angle may
-         have only absolute accuracy. this is most likely to occur when
-         one component (in absolute value) is larger than the other by
-         several orders of magnitude. if one component is 10**k larger
-         than the other, then one can expect only max(abs(log10(p))-k,
-         0) significant digits; or, stated another way, when k exceeds
-         the exponent of p, no significant digits remain in the smaller
-         component. however, the phase angle retains absolute accuracy
-         because, in complex arithmetic with precision p, the smaller
-         component will not (as a rule) decrease below p times the
-         magnitude of the larger component. in these extreme cases,
-         the principal phase angle is on the order of +p, -p, pi/2-p,
-         or -pi/2+p.
+	the approximate relative error in the magnitude of a complex
+	bessel function can be expressed by p*10^s where p=max(unit
+	roundoff,1.0e-18) is the nominal precision and 10^s repre-
+	sents the increase in error due to argument reduction in the
+	elementary functions. here, s=max(1,abs(log10(cabs(z))),
+	abs(log10(fnu))) approximately (i.e. s=max(1,abs(exponent of
+	cabs(z),abs(exponent of fnu)) ). however, the phase angle may
+	have only absolute accuracy. this is most likely to occur when
+	one component (in absolute value) is larger than the other by
+	several orders of magnitude. if one component is 10^k larger
+	than the other, then one can expect only max(abs(log10(p))-k,
+	0) significant digits; or, stated another way, when k exceeds
+	the exponent of p, no significant digits remain in the smaller
+	component. however, the phase angle retains absolute accuracy
+	because, in complex arithmetic with precision p, the smaller
+	component will not (as a rule) decrease below p times the
+	magnitude of the larger component. in these extreme cases,
+	the principal phase angle is on the order of +p, -p, pi/2-p,
+	or -pi/2+p.
 
- ***references  handbook of mathematical functions by m. abramowitz
-                 and i. a. stegun, nbs ams series 55, u.s. dept. of
-                 commerce, 1955.
+ ***references
 
-               computation of bessel functions of complex argument
-                 by d. e. amos, sand83-0083, may, 1983.
+	handbook of mathematical functions by m. abramowitz
+	  and i. a. stegun, nbs ams series 55, u.s. dept. of
+	  commerce, 1955.
 
-               computation of bessel functions of complex argument
-                 and large order by d. e. amos, sand83-0643, may, 1983
+	computation of bessel functions of complex argument
+	  by d. e. amos, sand83-0083, may, 1983.
 
-               a subroutine package for bessel functions of a complex
-                 argument and nonnegative order by d. e. amos, sand85-
-                 1018, may, 1985
+	computation of bessel functions of complex argument
+	  and large order by d. e. amos, sand83-0643, may, 1983
 
-               a portable package for bessel functions of a complex
-                 argument and nonnegative order by d. e. amos, acm
-                 trans. math. software, vol. 12, no. 3, september 1986,
-                 pp 265-273.
+	a subroutine package for bessel functions of a complex
+	  argument and nonnegative order by d. e. amos, sand85-
+	  1018, may, 1985
+
+	a portable package for bessel functions of a complex
+	  argument and nonnegative order by d. e. amos, acm
+	  trans. math. software, vol. 12, no. 3, september 1986,
+	  pp 265-273.
 
  ***routines called  zbesi,zbesk
  ***end prologue  zbesy
@@ -1448,9 +1458,8 @@ void zbesy(double *zr, double *zi, double *fnu,
     if (*fnu < 0. || *kode < 1 || *kode > 2 || *n < 1) {
 	*ierr = 1; return;
     }
-    else
-	*ierr = 0;
     if(*zi == 0. && *zr == 0.) { // Y_nu(0) := 0 [ok for real axis]
+	*ierr = 0;
 	*cyr = *cyi = 0.; return;
     }
 
@@ -1513,12 +1522,11 @@ L60:
     exi = sin(*zr);
     double
 	tol  = fmax2(DBL_EPSILON, 1e-18),
-	d1m5 = M_LOG10_2,
 	k    = fmin2(-DBL_MIN_EXP, DBL_MAX_EXP),
 	/* -----------------------------------------------------------------------
 	   elim is the approximate exponential under- and overflow limit
 	   ----------------------------------------------------------------------- */
-	elim = (double) (k * d1m5 - 3.) * 2.303,
+	elim = (double) (k * M_LOG10_2 - 3.) * 2.303,
 	ey   = 0.,
 	tay  = fabs(*zi + *zi);
     if (tay < elim) {
@@ -1571,7 +1579,7 @@ L60:
     }
     return;
 
-} /* zbesy */
+} /* zbesy --------------------------------------------------------------------*/
 
 void zairy(double *zr, double *zi, int *id, int *kode,
 	   double *air, double *aii, int *nz, int *ierr)
@@ -1583,9 +1591,9 @@ void zairy(double *zr, double *zi, int *id, int *kode,
  ***keywords  airy function,bessel functions of order one third
  ***author  amos, donald e., sandia national laboratories
  ***purpose  to compute airy functions ai(z) and dai(z) for complex z
+
  ***description
 
- ***a double precision routine***
  on kode=1, zairy computes the complex airy function ai(z) or
  its derivative dai(z)/dz on id=0 or id=1 respectively. on
  kode=2, a scaling option cexp(zta)*ai(z) or cexp(zta)*
@@ -1600,46 +1608,39 @@ void zairy(double *zr, double *zi, int *id, int *kode,
  mathematical functions (ref. 1).
 
  input      zr,zi are double precision
+ -----
  zr,zi  - z=cmplx(zr,zi)
  id     - order of derivative, id=0 or id=1
  kode   - a parameter to indicate the scaling option
  kode= 1  returns
- ai=ai(z)                on id=0 or
- ai=dai(z)/dz            on id=1
- = 2  returns
- ai=cexp(zta)*ai(z)       on id=0 or
- ai=cexp(zta)*dai(z)/dz   on id=1 where
- zta=(2/3)*z*csqrt(z)
+            ai=ai(z)                on id=0 or
+            ai=dai(z)/dz            on id=1
+     = 2  returns
+            ai=cexp(zta)*ai(z)       on id=0 or
+            ai=cexp(zta)*dai(z)/dz   on id=1 where  zta=(2/3)*z*csqrt(z)
 
  output     air,aii are double precision
- air,aii- complex answer depending on the choices for id and
- kode
- nz     - underflow indicator
- nz= 0   , normal return
- nz= 1   , ai=cmplx(0,0) due to underflow in
- -pi/3 < arg(z) < pi/3 on kode=1
+ -----
+ air,aii - complex answer depending on the choices for id and kode
+ nz      - underflow indicator
+          nz= 0   , normal return
+	  nz= 1   , ai=cmplx(0,0) due to underflow in  -pi/3 < arg(z) < pi/3 on kode=1
  ierr   - error flag
- ierr=0, normal return - computation completed
- ierr=1, input error   - no computation
- ierr=2, overflow      - no computation, float(zta)
- too large on kode=1
- ierr=3, cabs(z) large      - computation completed
- losses of signifcance by argument reduction
- produce less than half of machine accuracy
- ierr=4, cabs(z) too large  - no computation
- complete loss of accuracy by argument
- reduction
- ierr=5, error              - no computation,
- algorithm termination condition not met
+     ierr=0, normal return - computation completed
+     ierr=1, input error   - no computation
+     ierr=2, overflow      - no computation, float(zta) too large on kode=1
+     ierr=3, cabs(z) large - computation completed losses of significance by argument reduction
+                             produce less than half of machine accuracy
+     ierr=4, cabs(z) too large - no computation  complete loss of accuracy by argument reduction
+     ierr=5, error             - no computation, algorithm termination condition not met
 
  ***long description
 
- ai and dai are computed for cabs(z) > 1.0 from the k bessel
- functions by
+ ai and dai are computed for cabs(z) > 1.0 from the k bessel functions by
 
  ai(z)=c*sqrt(z)*K(1/3,zta) , dai(z)=-c*z*K(2/3,zta)
- c=1.0/(pi*sqrt(3.0))
- zta=(2/3)*z**(3/2)
+       c=1.0/(pi*sqrt(3.0))
+       zta=(2/3)*z**(3/2)
 
  with the power series for cabs(z) <= 1.0.
 
@@ -1667,15 +1668,15 @@ void zairy(double *zr, double *zi, int *id, int *kode,
  machines.
 
  the approximate relative error in the magnitude of a complex
- bessel function can be expressed by p*10**s where p=max(unit
- roundoff,1.0e-18) is the nominal precision and 10**s repre-
+ bessel function can be expressed by p*10^s where p=max(unit
+ roundoff,1.0e-18) is the nominal precision and 10^s repre-
  sents the increase in error due to argument reduction in the
  elementary functions. here, s=max(1,abs(log10(cabs(z))),
  abs(log10(fnu))) approximately (i.e. s=max(1,abs(exponent of
  cabs(z),abs(exponent of fnu)) ). however, the phase angle may
  have only absolute accuracy. this is most likely to occur when
  one component (in absolute value) is larger than the other by
- several orders of magnitude. if one component is 10**k larger
+ several orders of magnitude. if one component is 10^k larger
  than the other, then one can expect only max(abs(log10(p))-k,
  0) significant digits; or, stated another way, when k exceeds
  the exponent of p, no significant digits remain in the smaller
@@ -1710,14 +1711,10 @@ void zairy(double *zr, double *zi, int *id, int *kode,
     static double c1 = .35502805388781724;
     static double c2 = .258819403792806799;
     static double coef = .183776298473930683;
-    static double zeror = 0.;
-    static double zeroi = 0.;
-    static double coner = 1.;
-    static double conei = 0.;
 
     /* Local variables */
     static int nn, mr, iflag;
-    static double bb, cc, fnu, cyi[1], cyr[1], ptr, sfac,
+    static double bb, cc, fnu, cyi[1], cyr[1], ptr,
 	csqi, ztai, csqr, ztar;
     /* complex ai,cone,csq,cy,s1,s2,trm1,trm2,z,zta,z3 */
 
@@ -1735,30 +1732,36 @@ void zairy(double *zr, double *zi, int *id, int *kode,
 
     if(verbose) Rprintf("zairy(z, id=%d, kode=%d, *), |z|=%g\n", *id, *kode, az);
     if (az > 1.) {
+	if(verbose) Rprintf(" > 1 --> L70\n");
 	goto L70;
     }
+    // else
+    if(verbose) Rprintf(" <= 1: ");
 
     if (az < tol) { // L170:
+	if(verbose) Rprintf(" |z| < tol = %g (L170)\n", tol);
 	double
 	    aa = DBL_MIN * 1e3,
-	    s1r = zeror,
-	    s1i = zeroi;
-	if (*id != 1) {
+	    s1r = 0.,
+	    s1i = 0.;
+	if (*id != 1) { // function value
+	    if(verbose) Rprintf(" id=0 - fn.value |z| > aa = %g ? ", aa);
 	    if (az > aa) {
 		s1r = c2 * *zr;
 		s1i = c2 * *zi;
-	    }
+	    } else if(verbose) Rprintf(" <= : --> s1 = 0\n");
 	    // L180:
 	    *air = c1 - s1r;
 	    *aii = -s1i;
-	} else { // *id == 1  L190:
+	} else { // *id == 1 -- first derivative (L190:)
 	    *air = -c2;
 	    *aii = 0.;
 	    aa = sqrt(aa);
+	    if(verbose) Rprintf(" id=1 - deriv.value; |z| > sqrt(aa) = %g ? ", aa);
 	    if (az > aa) {
 		s1r = (*zr * *zr - *zi * *zi) * .5;
 		s1i = *zr * *zi;
-	    }
+	    } else if(verbose) Rprintf(" <= : --> s1 = 0\n");
 	    // L200:
 	    *air += c1 * s1r;
 	    *aii += c1 * s1i;
@@ -1770,17 +1773,17 @@ void zairy(double *zr, double *zi, int *id, int *kode,
        power series for  tol <= |z| <= 1.
        -----------------------------------------------------------------------*/
     double
-	s1r = coner,
-	s1i = conei,
-	s2r = coner,
-	s2i = conei,
+	s1r = 1.,
+	s1i = 0.,
+	s2r = 1.,
+	s2i = 0.,
 	aa = az * az;
     if (aa >= tol / az) {
 	double
-	    trm1r = coner,
-	    trm1i = conei,
-	    trm2r = coner,
-	    trm2i = conei,
+	    trm1r = 1.,
+	    trm1i = 0.,
+	    trm2r = 1.,
+	    trm2i = 0.,
 	    atrm = 1.,
 	    str = *zr * *zr - *zi * *zi,
 	    sti = *zr * *zi + *zi * *zr,
@@ -1796,6 +1799,10 @@ void zairy(double *zr, double *zi, int *id, int *kode,
 	    ad = fmin2(d1,d2);
 	ak = fid * 9. + 24.;
 	bk = 30. - fid * 9.;
+	if(verbose) {
+	    Rprintf(" |z|^3 >= tol -- for(k = 1 .. 25) cont.fract, start w/ (ak,bk)= (%g,%g)\n", ak, bk);
+	    Rprintf("              ad = min(d1=%g, d2=%g) = %g ", d1, d2, ad);
+	}
 	for (int k = 1; k <= 25; ++k) {
 	    str   = (trm1r * z3r - trm1i * z3i) / d1;
 	    trm1i = (trm1r * z3i + trm1i * z3r) / d1;
@@ -1811,18 +1818,27 @@ void zairy(double *zr, double *zi, int *id, int *kode,
 	    d1 += ak;
 	    d2 += bk;
 	    ad = fmin2(d1,d2);
-	    if (atrm < tol * ad)
+	    if(verbose >= 2) Rprintf(" k=%d, ad = min(d1=%g, d2=%g) = %g;  atrm = %g <?< tol*(ad = %g)\n",
+				     k, d1, d2, ad, atrm, ad);
+	    if (atrm < tol * ad) {
+		if(verbose) {
+		    Rprintf(" \"converged\"");
+		    if(verbose == 1)
+			Rprintf(": k=%d, ad = min(d1=%g, d2=%g) = %g;  atrm = %g <?< tol*ad = %g\n",
+				k, d1, d2, ad, atrm, tol*ad);
+		    else Rprintf("\n");
+		}
 		break;
-
+	    }
 	    ak += 18.;
 	    bk += 18.;
 	}
-    }
+    } else if(verbose) Rprintf(" |z|^3 < tol \n");
     // L40:
     if (*id != 1) {
 	*air = s1r * c1 - c2 * (*zr * s2r - *zi * s2i);
 	*aii = s1i * c1 - c2 * (*zr * s2i + *zi * s2r);
-	if (*kode != 1) {
+	if (*kode != 1) { // kode = 2
 	    double str, sti;
 	    zsqrt_sub__(zr, zi, &str, &sti);
 	    ztar = tth * (*zr * str - *zi * sti);
@@ -1834,6 +1850,7 @@ void zairy(double *zr, double *zi, int *id, int *kode,
 	}
 	return;
     }
+
     // L50:  id == 1
     *air = -s2r * c2;
     *aii = -s2i * c2;
@@ -1865,19 +1882,18 @@ L70:
     fnu = (fid + 1.) / 3.;
     /* -----------------------------------------------------------------------
        set parameters related to machine constants.
-       tol is the approximate unit roundoff limited to 1.0d-18.
+       tol is the approximate unit roundoff limited to 1e-18.
        elim is the approximate exponential over- and underflow limit.
        exp(-elim) < exp(-alim)=exp(-elim)/tol    and
        exp(elim) > exp(alim)=exp(elim)*tol       are intervals near
        underflow and overflow limits where scaled arithmetic is done.
        rl is the lower boundary of the asymptotic expansion for large z.
-       dig = number of base 10 digits in tol = 10**(-dig).
+       dig = number of base 10 digits in tol = 10^(-dig).
        ----------------------------------------------------------------------- */
     double
-	r1m5 = M_LOG10_2,
 	k = fmin2(-DBL_MIN_EXP, DBL_MAX_EXP),
-	elim = (k * r1m5 - 3.) * 2.303;
-    aa = r1m5 * (double) (DBL_MANT_DIG - 1);
+	elim = (k * M_LOG10_2 - 3.) * 2.303;
+    aa = M_LOG10_2 * (double) (DBL_MANT_DIG - 1);
     double dig = fmin2(aa, 18.);
     aa *= 2.303;
     double
@@ -1888,11 +1904,11 @@ L70:
    test for proper range
    ----------------------------------------------------------------------- */
     aa = .5 / tol;
-    bb = (double) ((float) INT_MAX) * .5;
+    bb = (double) INT_MAX * .5;
     aa = fmin2(aa, bb);
     aa = pow(aa, tth);
-    if (az > aa) {
-	goto L260;
+    if (az > aa) { // goto L260; // L260:
+	*nz = 0;    *ierr = 4;    return;
     }
     aa = sqrt(aa);
     if (az > aa) {
@@ -1905,7 +1921,7 @@ L70:
    re(zta) <= 0 when re(z) < 0, especially when im(z) is small
    ----------------------------------------------------------------------- */
     iflag = 0;
-    sfac = 1.;
+    double sfac = 1.;
     double ak = ztai;
     if (*zr < 0.) {
 	ztar = -fabs(ztar);
@@ -1918,60 +1934,57 @@ L70:
     }
     // L90:
     aa = ztar;
-    if (aa >= 0. && *zr > 0.) {
-	goto L110;
-    }
-    if (*kode == 2) {
-	goto L100;
-    }
-/* -----------------------------------------------------------------------
-   overflow test
-   ----------------------------------------------------------------------- */
-    if (aa > -alim) {
-	goto L100;
-    }
-    aa = -aa + alaz * .25;
-    iflag = 1;
-    sfac = tol;
-    if (aa > elim) {
-	goto L_err_2;
-    }
-
-L100:
+    if (!(aa >= 0. && *zr > 0.)) { // <==>  aa < 0  || zr <= 0
+	if (*kode == 1) {
+	    /* -----------------------------------------------------------------------
+	       overflow test
+	       ----------------------------------------------------------------------- */
+	    if (aa <= -alim) {
+		aa = -aa + alaz * .25;
+		iflag = 1;
+		sfac = tol;
+		if (aa > elim) {  // goto L_err_2;  L_err_2:
+		    *nz = 0;    *ierr = 2;    return;
+		}
+	    }
+	}
+	// L100:
 /* -----------------------------------------------------------------------
    cbknu and cacon return exp(zta)*K(fnu,zta) on kode=2
    ----------------------------------------------------------------------- */
-    mr = 1;
-    if (*zi < 0.) {
-	mr = -1;
-    }
-    zacai_(&ztar, &ztai, &fnu, kode, &mr, &c__1, cyr, cyi, &nn, &rl, &tol, &elim, &alim);
-    if (nn < 0) {
-	goto L280;
-    }
-    *nz += nn;
-    goto L130;
+	mr = 1;
+	if (*zi < 0.) {
+	    mr = -1;
+	}
+	zacai_(&ztar, &ztai, &fnu, kode, &mr, &c__1, cyr, cyi, &nn, &rl, &tol, &elim, &alim);
+	if (nn < 0) { // goto L280;  L280:
+	    *ierr = (nn == -1) ? 2
+		/* goto L_err_2; -- else */ : 5;
+	    *nz = 0;   return;
+	}
+	*nz += nn;
+	// goto L130;
 
-L110:
-    if (*kode == 2) {
-	goto L120;
+    } else { // L110:  //  aa >= 0. && *zr > 0.)
+
+	if (*kode == 1) {
+	    /* -----------------------------------------------------------------------
+	       underflow test
+	       ----------------------------------------------------------------------- */
+	    if (aa >= alim) {
+		aa = -aa - alaz * .25;
+		iflag = 2;
+		sfac = 1. / tol;
+		if (aa < -elim) { // goto L210; L210:
+		    *nz = 1;    *air = 0.;    *aii = 0.;    return;
+		}
+	    }
+	}
+	// L120:
+	*nz = zbknu(&ztar, &ztai, &fnu, *kode, 1, verbose,
+		    cyr, cyi, tol, elim, alim);
     }
-/* -----------------------------------------------------------------------
-   underflow test
-   ----------------------------------------------------------------------- */
-    if (aa < alim) {
-	goto L120;
-    }
-    aa = -aa - alaz * .25;
-    iflag = 2;
-    sfac = 1. / tol;
-    if (aa < -elim) {
-	goto L210;
-    }
-L120:
-    *nz = zbknu(&ztar, &ztai, &fnu, *kode, 1, verbose,
-		cyr, cyi, tol, elim, alim);
-L130:
+    // L130:
     s1r = cyr[0] * coef;
     s1i = cyi[0] * coef;
     if (iflag == 0) {
@@ -2004,15 +2017,7 @@ L130:
     }
     return;
 
-
-L210: *nz = 1;    *air = zeror;    *aii = zeroi;    return;
-
-L_err_2: *nz = 0;    *ierr = 2;    return;
-L280: if (nn == -1) goto L_err_2;
-    // else
-      *nz = 0;    *ierr = 5;    return;
-L260: *nz = 0;    *ierr = 4;    return;
-} /* zairy */
+} /* zairy -------------------------------------------------------------------*/
 
 void zbiry(double *zr, double *zi, int *id, int *kode,
 	   double *bir, double *bii, int *ierr)
@@ -2024,118 +2029,121 @@ void zbiry(double *zr, double *zi, int *id, int *kode,
  ***keywords  airy function,bessel functions of order one third
  ***author  amos, donald e., sandia national laboratories
  ***purpose  to compute airy functions bi(z) and dbi(z) for complex z
+
  ***description
 
-                      ***a double precision routine***
-         on kode=1, cbiry computes the complex airy function bi(z) or
-         its derivative dbi(z)/dz on id=0 or id=1 respectively. on
-         kode=2, a scaling option cexp(-axzta)*bi(z) or cexp(-axzta)*
-         dbi(z)/dz is provided to remove the exponential behavior in
-         both the left and right half planes where
-         zta=(2/3)*z*csqrt(z)=cmplx(xzta,yzta) and axzta=abs(xzta).
-         definitions and notation are found in the nbs handbook of
-         mathematical functions (ref. 1).
+	 on kode=1, cbiry computes the complex airy function bi(z) or
+	 its derivative dbi(z)/dz on id=0 or id=1 respectively.
 
-         input      zr,zi are double precision
-           zr,zi  - z=cmplx(zr,zi)
-           id     - order of derivative, id=0 or id=1
-           kode   - a parameter to indicate the scaling option
-                    kode= 1  returns
-                             bi=bi(z)                 on id=0 or
-                             bi=dbi(z)/dz             on id=1
-                        = 2  returns
-                             bi=cexp(-axzta)*bi(z)     on id=0 or
-                             bi=cexp(-axzta)*dbi(z)/dz on id=1 where
-                             zta=(2/3)*z*csqrt(z)=cmplx(xzta,yzta)
-                             and axzta=abs(xzta)
+	 on kode=2, a scaling option cexp(-axzta)*bi(z) or cexp(-axzta)*
+	 dbi(z)/dz is provided to remove the exponential behavior in
+	 both the left and right half planes where
+	    zta=(2/3)*z*csqrt(z)=cmplx(xzta,yzta) and axzta=abs(xzta).
 
-         output     bir,bii are double precision
-           bir,bii- complex answer depending on the choices for id and
-                    kode
-           ierr   - error flag
-                    ierr=0, normal return - computation completed
-                    ierr=1, input error   - no computation
-                    ierr=2, overflow      - no computation, float(z)
-                            too large on kode=1
-                    ierr=3, cabs(z) large      - computation completed
-                            losses of signifcance by argument reduction
-                            produce less than half of machine accuracy
-                    ierr=4, cabs(z) too large  - no computation
-                            complete loss of accuracy by argument
-                            reduction
-                    ierr=5, error              - no computation,
-                            algorithm termination condition not met
+	 definitions and notation are found in the nbs handbook of mathematical functions (ref. 1).
+
+	 input      zr,zi are double precision
+	   zr,zi  - z=cmplx(zr,zi)
+	   id     - order of derivative, id=0 or id=1
+	   kode   - a parameter to indicate the scaling option
+		    kode= 1  returns
+			     bi=bi(z)                 on id=0 or
+			     bi=dbi(z)/dz             on id=1
+			= 2  returns
+			     bi=cexp(-axzta)*bi(z)     on id=0 or
+			     bi=cexp(-axzta)*dbi(z)/dz on id=1 where
+			     zta=(2/3)*z*csqrt(z)=cmplx(xzta,yzta)
+			     and axzta=abs(xzta)
+
+	 output     bir,bii are double precision
+	   bir,bii- complex answer depending on the choices for id and
+		    kode
+	   ierr   - error flag
+		    ierr=0, normal return - computation completed
+		    ierr=1, input error   - no computation
+		    ierr=2, overflow      - no computation, float(z)
+			    too large on kode=1
+		    ierr=3, cabs(z) large      - computation completed
+			    losses of signifcance by argument reduction
+			    produce less than half of machine accuracy
+		    ierr=4, cabs(z) too large  - no computation
+			    complete loss of accuracy by argument
+			    reduction
+		    ierr=5, error              - no computation,
+			    algorithm termination condition not met
 
  ***long description
 
-         bi and dbi are computed for cabs(z) > 1.0 from the I bessel
-         functions by
+	 bi and dbi are computed for cabs(z) > 1.0 from the I bessel
+	 functions by
 
-                bi(z)=c*sqrt(z)*( I(-1/3,zta) + I(1/3,zta) )
-               dbi(z)=c *  z  * ( I(-2/3,zta) + I(2/3,zta) )
-                               c=1.0/sqrt(3.0)
-                             zta=(2/3)*z**(3/2)
+		bi(z)=c*sqrt(z)*( I(-1/3,zta) + I(1/3,zta) )
+	       dbi(z)=c *  z  * ( I(-2/3,zta) + I(2/3,zta) )
+			       c=1.0/sqrt(3.0)
+			     zta=(2/3)*z**(3/2)
 
-         with the power series for cabs(z) <= 1.0.
+	 with the power series for cabs(z) <= 1.0.
 
-         in most complex variable computation, one must evaluate ele-
-         mentary functions. when the magnitude of z is large, losses
-         of significance by argument reduction occur. consequently, if
-         the magnitude of zeta=(2/3)*z**1.5 exceeds u1=sqrt(0.5/ur),
-         then losses exceeding half precision are likely and an error
-         flag ierr=3 is triggered where ur=dmax1(d1mach(4),1.0d-18) is
-         double precision unit roundoff limited to 18 digits precision.
-         also, if the magnitude of zeta is larger than u2=0.5/ur, then
-         all significance is lost and ierr=4. in order to use the int
-         function, zeta must be further restricted not to exceed the
-         largest int, u3=i1mach(9). thus, the magnitude of zeta
-         must be restricted by min(u2,u3). on 32 bit machines, u1,u2,
-         and u3 are approximately 2.0e+3, 4.2e+6, 2.1e+9 in single
-         precision arithmetic and 1.3e+8, 1.8e+16, 2.1e+9 in double
-         precision arithmetic respectively. this makes u2 and u3 limit-
-         ing in their respective arithmetics. this means that the mag-
-         nitude of z cannot exceed 3.1e+4 in single and 2.1e+6 in
-         double precision arithmetic. this also means that one can
-         expect to retain, in the worst cases on 32 bit machines,
-         no digits in single precision and only 7 digits in double
-         precision arithmetic. similar considerations hold for other
-         machines.
+	 in most complex variable computation, one must evaluate ele-
+	 mentary functions. when the magnitude of z is large, losses
+	 of significance by argument reduction occur. consequently, if
+	 the magnitude of zeta=(2/3)*z**1.5 exceeds u1=sqrt(0.5/ur),
+	 then losses exceeding half precision are likely and an error
+	 flag ierr=3 is triggered where ur=dmax1(d1mach(4),1.0d-18) is
+	 double precision unit roundoff limited to 18 digits precision.
+	 also, if the magnitude of zeta is larger than u2=0.5/ur, then
+	 all significance is lost and ierr=4. in order to use the int
+	 function, zeta must be further restricted not to exceed the
+	 largest int, u3=i1mach(9). thus, the magnitude of zeta
+	 must be restricted by min(u2,u3). on 32 bit machines, u1,u2,
+	 and u3 are approximately 2.0e+3, 4.2e+6, 2.1e+9 in single
+	 precision arithmetic and 1.3e+8, 1.8e+16, 2.1e+9 in double
+	 precision arithmetic respectively. this makes u2 and u3 limit-
+	 ing in their respective arithmetics. this means that the mag-
+	 nitude of z cannot exceed 3.1e+4 in single and 2.1e+6 in
+	 double precision arithmetic. this also means that one can
+	 expect to retain, in the worst cases on 32 bit machines,
+	 no digits in single precision and only 7 digits in double
+	 precision arithmetic. similar considerations hold for other
+	 machines.
 
-         the approximate relative error in the magnitude of a complex
-         bessel function can be expressed by p*10**s where p=max(unit
-         roundoff,1.0e-18) is the nominal precision and 10**s repre-
-         sents the increase in error due to argument reduction in the
-         elementary functions. here, s=max(1,abs(log10(cabs(z))),
-         abs(log10(fnu))) approximately (i.e. s=max(1,abs(exponent of
-         cabs(z),abs(exponent of fnu)) ). however, the phase angle may
-         have only absolute accuracy. this is most likely to occur when
-         one component (in absolute value) is larger than the other by
-         several orders of magnitude. if one component is 10**k larger
-         than the other, then one can expect only max(abs(log10(p))-k,
-         0) significant digits; or, stated another way, when k exceeds
-         the exponent of p, no significant digits remain in the smaller
-         component. however, the phase angle retains absolute accuracy
-         because, in complex arithmetic with precision p, the smaller
-         component will not (as a rule) decrease below p times the
-         magnitude of the larger component. in these extreme cases,
-         the principal phase angle is on the order of +p, -p, pi/2-p,
-         or -pi/2+p.
+	 the approximate relative error in the magnitude of a complex
+	 bessel function can be expressed by p*10^s where p=max(unit
+	 roundoff,1.0e-18) is the nominal precision and 10^s repre-
+	 sents the increase in error due to argument reduction in the
+	 elementary functions. here, s=max(1,abs(log10(cabs(z))),
+	 abs(log10(fnu))) approximately (i.e. s=max(1,abs(exponent of
+	 cabs(z),abs(exponent of fnu)) ). however, the phase angle may
+	 have only absolute accuracy. this is most likely to occur when
+	 one component (in absolute value) is larger than the other by
+	 several orders of magnitude. if one component is 10^k larger
+	 than the other, then one can expect only max(abs(log10(p))-k,
+	 0) significant digits; or, stated another way, when k exceeds
+	 the exponent of p, no significant digits remain in the smaller
+	 component. however, the phase angle retains absolute accuracy
+	 because, in complex arithmetic with precision p, the smaller
+	 component will not (as a rule) decrease below p times the
+	 magnitude of the larger component. in these extreme cases,
+	 the principal phase angle is on the order of +p, -p, pi/2-p,
+	 or -pi/2+p.
 
- ***references  handbook of mathematical functions by m. abramowitz
-                 and i. a. stegun, nbs ams series 55, u.s. dept. of
-                 commerce, 1955.
+ ***references
 
-               computation of bessel functions of complex argument
-                 and large order by d. e. amos, sand83-0643, may, 1983
+	handbook of mathematical functions by m. abramowitz
+	  and i. a. stegun, nbs ams series 55, u.s. dept. of
+	  commerce, 1955.
 
-               a subroutine package for bessel functions of a complex
-                 argument and nonnegative order by d. e. amos, sand85-
-                 1018, may, 1985
+	computation of bessel functions of complex argument
+	  and large order by d. e. amos, sand83-0643, may, 1983
 
-               a portable package for bessel functions of a complex
-                 argument and nonnegative order by d. e. amos, acm
-                 trans. math. software, vol. 12, no. 3, september 1986,
-                 pp 265-273.
+	a subroutine package for bessel functions of a complex
+	  argument and nonnegative order by d. e. amos, sand85-
+	  1018, may, 1985
+
+	a portable package for bessel functions of a complex
+	  argument and nonnegative order by d. e. amos, acm
+	  trans. math. software, vol. 12, no. 3, september 1986,
+	  pp 265-273.
 
  ***routines called  zbinu,zabs,zdiv,zsqrt_sub
  ***end prologue  zbiry
@@ -2153,48 +2161,52 @@ void zbiry(double *zr, double *zi, int *id, int *kode,
     static double c1 = .614926627446000736;
     static double c2 = .448288357353826359;
     static double coef = .577350269189625765;
-    static double coner = 1.;
-    static double conei = 0.;
-
     int verbose = *ierr;
 
-    double bb, cc, rl,
-	s1i, s2i, s1r, s2r, eaa, fnu, dig, cyi[2], cyr[2], sfac, alim,
-	ztar, csqi, fnul, ztai, csqr;
+    double bb, cc, s1i, s2i, s1r, s2r, eaa, fnu, cyi[2], cyr[2],
+	csqi, csqr, ztar, ztai;
     int nz = 0;
     *ierr = 0;
-    double az = zabs(*zr, *zi),
+    double
+	az = zabs(*zr, *zi),
 	tol = fmax2(DBL_EPSILON, 1e-18),
 	fid = (double) *id;
 
-    if(verbose) Rprintf("zbiry(z, id=%d, kode=%d, *), |z|=%g\n", *id, *kode, az);
+    if(verbose) Rprintf("zbiry(z, id=%d, kode=%d, *), |z|=%g ", *id, *kode, az);
 
-    if (az > 1.f) {
+    if (az > 1.) {
+	if(verbose) Rprintf(" > 1 --> L70\n");
 	goto L70;
     }
+    // else
+    if(verbose) Rprintf(" <= 1: ");
 /* -----------------------------------------------------------------------
      power series for cabs(z) <= 1.
  ----------------------------------------------------------------------- */
-    s1r = coner;
-    s1i = conei;
-    s2r = coner;
-    s2i = conei;
+    s1r = 1.;
+    s1i = 0.;
+    s2r = 1.;
+    s2i = 0.;
     if (az < tol) {
-	goto L130;
+	if(verbose) Rprintf(" |z| < tol = %g (L130)\n", tol);
+	// goto L130; // L130:
+	*bir = c1 * (1. - fid) + fid * c2;;
+	*bii = 0.;
+	return;
     }
-    double aa = az * az;
+    // else  tol <= |z| <= 1
+    double aa = az * az; // = |z|^2
+    if(verbose) Rprintf(" tol <= |z| <= 1; |z|^2 = %g  < / >=  %g = tol/|z| ", aa, tol/az);
     if (aa >= tol / az) {
 	double
-	    trm1r = coner,
-	    trm1i = conei,
-	    trm2r = coner,
-	    trm2i = conei,
+	    trm1r = 1., trm1i = 0.,
+	    trm2r = 1., trm2i = 0.,
 	    atrm = 1.,
 	    str = *zr * *zr - *zi * *zi,
 	    sti = *zr * *zi + *zi * *zr,
 	    z3r = str * *zr - sti * *zi,
 	    z3i = str * *zi + sti * *zr,
-	    az3 = az * aa,
+	    az3 = az * aa, // = |z|^3
 	    ak = fid + 2.,
 	    bk = 3. - fid - fid,
 	    ck = 4. - fid,
@@ -2204,6 +2216,10 @@ void zbiry(double *zr, double *zi, int *id, int *kode,
 	    ad = fmin2(d1,d2);
 	ak = fid * 9. + 24.;
 	bk = 30. - fid * 9.;
+	if(verbose) {
+	    Rprintf(" |z|^3 >= tol -- for(k = 1 .. 25) cont.fract, start w/ (ak,bk)= (%g,%g)\n", ak, bk);
+	    Rprintf("              ad = min(d1=%g, d2=%g) = %g ", d1, d2, ad);
+	}
 	for (int k = 1; k <= 25; ++k) {
 	    str = (trm1r * z3r - trm1i * z3i) / d1;
 	    trm1i = (trm1r * z3i + trm1i * z3r) / d1;
@@ -2219,13 +2235,22 @@ void zbiry(double *zr, double *zi, int *id, int *kode,
 	    d1 += ak;
 	    d2 += bk;
 	    ad = fmin2(d1,d2);
-	    if (atrm < tol * ad)
+	    if(verbose >= 2) Rprintf(" k=%d, ad = min(d1=%g, d2=%g) = %g;  atrm = %g <?< tol*(ad = %g)\n",
+				     k, d1, d2, ad, atrm, ad);
+	    if (atrm < tol * ad) {
+		if(verbose) {
+		    Rprintf(" \"converged\"");
+		    if(verbose == 1)
+			Rprintf(": k=%d, ad = min(d1=%g, d2=%g) = %g;  atrm = %g <?< tol*ad = %g\n",
+				k, d1, d2, ad, atrm, tol*ad);
+		    else Rprintf("\n");
+		}
 		break;
-
+	    }
 	    ak += 18.;
 	    bk += 18.;
 	}
-    }
+    } else if(verbose) Rprintf(" |z|^3 < tol \n");
     // L40:
     if (*id != 1) {
 	*bir = c1 * s1r + c2 * (*zr * s2r - *zi * s2i);
@@ -2269,42 +2294,41 @@ void zbiry(double *zr, double *zi, int *id, int *kode,
     }
     return;
 
+L70:
 /* -----------------------------------------------------------------------
      case for cabs(z) > 1.0
  ----------------------------------------------------------------------- */
-L70:
     fnu = (fid + 1.) / 3.;
 /* -----------------------------------------------------------------------
      set parameters related to machine constants.
-     tol is the approximate unit roundoff limited to 1.0e-18.
+     tol is the approximate unit roundoff limited to 1e-18.
      elim is the approximate exponential over- and underflow limit.
      exp(-elim) < exp(-alim)=exp(-elim)/tol    and
      exp(elim) > exp(alim)=exp(elim)*tol       are intervals near
      underflow and overflow limits where scaled arithmetic is done.
      rl is the lower boundary of the asymptotic expansion for large z.
-     dig = number of base 10 digits in tol = 10**(-dig).
+     dig = number of base 10 digits in tol = 10^(-dig).
      fnul is the lower boundary of the asymptotic series for large fnu.
  ----------------------------------------------------------------------- */
     double
         k    = fmin2(-DBL_MIN_EXP, DBL_MAX_EXP),
-        r1m5 = M_LOG10_2,
-        elim = (k * r1m5 - 3.) * 2.303;
-
-    aa = r1m5 * (DBL_MANT_DIG - 1);
-    dig = fmin2(aa, 18.);
+        elim = (k * M_LOG10_2 - 3.) * 2.303;
+    aa = M_LOG10_2 *  (double) (DBL_MANT_DIG - 1);
+    double dig = fmin2(aa, 18.);
     aa *= 2.303;
-    alim = elim + fmax2(-aa, -41.45);
-    rl = dig * 1.2 + 3.;
-    fnul = (dig - 3.) * 6. + 10.;
+    double
+	alim = elim + fmax2(-aa, -41.45),
+	rl = dig * 1.2 + 3.,
+	fnul = (dig - 3.) * 6. + 10.;
 /* -----------------------------------------------------------------------
      test for range
  ----------------------------------------------------------------------- */
     aa = .5 / tol;
-    bb = (double) ((float) INT_MAX) * .5;
+    bb = (double) INT_MAX * .5;
     aa = fmin2(aa,bb);
     aa = pow(aa, tth);
-    if (az > aa) {
-	goto L260;
+    if (az > aa) { // goto L260; // L260:
+	nz = 0;	*ierr = 4;	return;
     }
     aa = sqrt(aa);
     if (az > aa) {
@@ -2316,8 +2340,8 @@ L70:
 /* -----------------------------------------------------------------------
      re(zta) <= 0 when re(z) < 0, especially when im(z) is small
  ----------------------------------------------------------------------- */
-    sfac = 1.;
-    double ak = ztai;
+    double sfac = 1.,
+	ak = ztai;
     if (*zr < 0.) {
 	ztar = -fabs(ztar);
 	ztai = ak;
@@ -2338,7 +2362,8 @@ L70:
 	    bb += log(az) * .25;
 	    sfac = tol;
 	    if (bb > elim) {
-		goto L190;
+		// goto L190;
+		nz = 0;	*ierr = 2;	return;
 	    }
 	}
     }
@@ -2359,7 +2384,10 @@ L70:
  ----------------------------------------------------------------------- */
     nz = zbinu(&ztar, &ztai, &fnu, *kode, 1, cyr, cyi, rl, fnul, tol, elim, alim);
     if (nz < 0) {
-	goto L200;
+	// goto L200; L200:
+	*ierr = (nz == -1) ? 2 /* goto L190; L190 */ : 5;
+	nz = 0;
+	return;
     }
     aa = fmr * fnu;
     double
@@ -2399,19 +2427,6 @@ L70:
     }
     return;
 
-L130:
-    aa = c1 * (1. - fid) + fid * c2;
-    *bir = aa;
-    *bii = 0.;
-    return;
-
-L190: nz = 0;	*ierr = 2;	return;
-
-L200:
-    if (nz == -1) goto L190;
-    nz = 0;     *ierr = 5;	return;
-
-L260: nz = 0;	*ierr = 4;	return;
 } /* zbiry */
 
 //-----------AUXILIARIES-------------------------------------------------------
@@ -2642,10 +2657,6 @@ int zbknu(double *zr, double *zi, double *fnu,
 
     /* Initialized data */
     static int kmax = 30;
-    static double czeror = 0.;
-    static double czeroi = 0.;
-    static double coner = 1.;
-    static double conei = 0.;
     static double ctwor = 2.;
     static double r1 = 2.;
     static double spi = 1.90985931710274403; // = 6/pi
@@ -2757,8 +2768,8 @@ int zbknu(double *zr, double *zi, double *fnu,
     s2i = p_i;
     ak = 1.;
     a1 = 1.;
-    ckr = coner;
-    cki = conei;
+    ckr = 1.;
+    cki = 0.;
     bk = 1. - dnu2;
     if (inu <= 0 && n == 1) {
 	/* ----------------------------------------------------------------
@@ -2872,7 +2883,7 @@ int zbknu(double *zr, double *zi, double *fnu,
 L110:
     if(verbose) Rprintf("   .. 'L110': ");
     zsqrt_sub__(zr, zi, &str, &sti);
-    zdiv(rthpi, czeroi, str, sti, &coefr, &coefi);
+    zdiv(rthpi, 0., str, sti, &coefr, &coefi);
     kflag = 2;
     if (kode != 2) {
 	if (*zr > alim) { // L290:
@@ -2899,11 +2910,11 @@ L110:
  ----------------------------------------------------------------------- */
     ak = cos(pi * dnu);
     ak = fabs(ak);
-    if (ak == czeror) {
+    if (ak == 0.) {
 	goto L300;
     }
     fhs = fabs(.25 - dnu2);
-    if (fhs == czeror) {
+    if (fhs == 0.) {
 	goto L300;
     }
 /* -----------------------------------------------------------------------
@@ -2928,25 +2939,25 @@ L110:
 	   forward recurrence loop when cabs(z) >= r2
 	   ---------------------------------------------------------------- */
 	double etest = ak / (pi * caz * tol);
-	if(verbose) Rprintf(" => |z| >= t2: etest=%g <?> coner=%g ", etest, coner);
-	fk = coner;
-	if (etest < coner) {
+	if(verbose) Rprintf(" => |z| >= t2: etest=%g <?> ", etest);
+	fk = 1.;
+	if (etest < 1.) {
 	    goto L180;
 	}
 	fks = ctwor;
 	ckr = caz + caz + ctwor;
-	p1r = czeror;
-	p2r = coner;
+	p1r = 0.;
+	p2r = 1.;
 	for (i = 1; i <= kmax; ++i) {
 	    ak = fhs / fks;
-	    cbr = ckr / (fk + coner);
+	    cbr = ckr / (fk + 1.);
 	    ptr = p2r;
 	    p2r = cbr * p2r - p1r * ak;
 	    p1r = ptr;
 	    ckr += ctwor;
 	    fks = fks + fk + fk + ctwor;
 	    fhs = fhs + fk + fk;
-	    fk += coner;
+	    fk += 1.;
 	    str = fabs(p2r) * fk;
 	    if (etest < str) {
 		// L160 :
@@ -2978,16 +2989,16 @@ L180:
     if(verbose) Rprintf("  L180: bkw rec. for Miller algo, k=%d:\n", k);
     fk = (double) k;
     fks = fk * fk;
-    p1r = czeror;
-    p1i = czeroi;
+    p1r = 0.;
+    p1i = 0.;
     p2r = tol;
-    p2i = czeroi;
+    p2i = 0.;
     csr = p2r;
     csi = p2i;
     for (i = 1; i <= k; ++i) {
 	a1 = fks - fk;
 	ak = (fks + fk) / (a1 + fhs);
-	rak = 2. / (fk + coner);
+	rak = 2. / (fk + 1.);
 	cbr = (fk + *zr) * rak;
 	cbi = *zi * rak;
 	ptr = p2r;
@@ -2998,8 +3009,8 @@ L180:
 	p1i = pti;
 	csr += p2r;
 	csi += p2i;
-	fks = a1 - fk + coner;
-	fk -= coner;
+	fks = a1 - fk + 1.;
+	fk -= 1.;
     }
 /* -----------------------------------------------------------------------
      compute (p2/cs)=(p2/cabs(cs))*(conjg(cs)/cabs(cs)) for better
@@ -3309,10 +3320,6 @@ zkscl_(double *zrr, double *zri, double *fnu,
 
  ***routines called  zuchk,zabs,zlog_sub
  */
-    /* Initialized data */
-
-    static double zeror = 0.;
-    static double zeroi = 0.;
 
     /* Local variables */
     int i, ic, kk, nn, idum;
@@ -3338,8 +3345,8 @@ zkscl_(double *zrr, double *zri, double *fnu,
 	as = zabs(s1r, s1i);
 	acs = -(*zrr) + log(as);
 	++(*nz);
-	yr[i] = zeror;
-	yi[i] = zeroi;
+	yr[i] = 0.;
+	yi[i] = 0.;
 	if (acs >= -(*elim)) {
 	    zlog_sub__(&s1r, &s1i, &csr, &csi, &idum);
 	    csr -= *zrr;
@@ -3359,8 +3366,8 @@ zkscl_(double *zrr, double *zri, double *fnu,
 	return 0;
     }
     if (ic <= 1) {
-	yr[1] = zeror;
-	yi[1] = zeroi;
+	yr[1] = 0.;
+	yi[1] = 0.;
 	*nz = 2;
     }
     // L20:
@@ -3397,8 +3404,8 @@ zkscl_(double *zrr, double *zri, double *fnu,
 	alas = log(as);
 	acs = -zdr + alas;
 	++(*nz);
-	yr[i] = zeror;
-	yi[i] = zeroi;
+	yr[i] = 0.;
+	yi[i] = 0.;
 	if (acs >= -(*elim)) {
 	    zlog_sub__(&s2r, &s2i, &csr, &csi, &idum);
 	    csr -= zdr;
@@ -3432,8 +3439,8 @@ zkscl_(double *zrr, double *zri, double *fnu,
     *nz = (ic == *n) ? *n : (*n - 1);
 L45:
     for (i = 1; i <= *nz; ++i) {
-	yr[i] = zeror;
-	yi[i] = zeroi;
+	yr[i] = 0.;
+	yi[i] = 0.;
     }
     return 0;
 } /* zkscl_ */
@@ -3446,7 +3453,7 @@ zshch_(double *zr, double *zi, double *cshr, double *cshi,
  ***refer to  zbesk,zbesh
 
      zshch computes the complex hyperbolic functions csh=sinh(x+i*y)
-     and cch=cosh(x+i*y), where i**2=-1.
+     and cch=cosh(x+i*y), where i^2=-1.
 
  ***end prologue  zshch
 */
@@ -3485,11 +3492,6 @@ zrati(double zr, double zi, double fnu, int n, double tol,
 
  */
     /* Initialized data */
-
-    static double czeror = 0.;
-    static double czeroi = 0.;
-    static double coner = 1.;
-    static double conei = 0.;
     static double rt2 = 1.41421356237309505;
     /* complex z,cy(1),cone,czero,p1,p2,t1,rz,pt,cdfnu */
 
@@ -3515,8 +3517,8 @@ zrati(double zr, double zi, double fnu, int n, double tol,
 	t1i = rzi * fnup,
 	p2r = -t1r,
 	p2i = -t1i,
-	p1r = coner,
-	p1i = conei;
+	p1r = 1.,
+	p1i = 0.;
     t1r += rzr;
     t1i += rzi;
     if (id > 0)
@@ -3570,12 +3572,12 @@ L20:
     kk = k + 1 - id;
     ak = (double) kk;
     t1r = ak;
-    t1i = czeroi;
+    t1i = 0.;
     double dfnu = fnu + (double) (n - 1);
     p1r = 1. / ap2;
-    p1i = czeroi;
-    p2r = czeror;
-    p2i = czeroi;
+    p1i = 0.;
+    p2r = 0.;
+    p2i = 0.;
     for (int i = 1; i <= kk; ++i) {
 	ptr = p1r;
 	pti = p1i;
@@ -3587,9 +3589,9 @@ L20:
 	p1i = ptr * tti + pti * ttr + p2i;
 	p2r = ptr;
 	p2i = pti;
-	t1r -= coner;
+	t1r -= 1.;
     }
-    if (p1r == czeror && p1i == czeroi) {
+    if (p1r == 0. && p1i == 0.) {
 	p1r = tol;
 	p1i = tol;
     }
@@ -3600,7 +3602,7 @@ L20:
     k = n - 1;
     ak = (double) k;
     t1r = ak;
-    t1i = czeroi;
+    t1i = 0.;
     double
 	cdfnur = fnu * rzr,
 	cdfnui = fnu * rzi;
@@ -3608,15 +3610,15 @@ L20:
 	ptr = cdfnur + (t1r * rzr - t1i * rzi) + cyr[k + 1];
 	pti = cdfnui + (t1r * rzi + t1i * rzr) + cyi[k + 1];
 	ak = zabs(ptr, pti);
-	if (ak == czeror) {
+	if (ak == 0.) {
 	    ptr = tol;
 	    pti = tol;
 	    ak = tol * rt2;
 	}
-	double rak = coner / ak;
+	double rak = 1. / ak;
 	cyr[k] =  rak * ptr * rak;
 	cyi[k] = -rak * pti * rak;
-	t1r -= coner;
+	t1r -= 1.;
 	--k;
     }
     return;
@@ -3641,10 +3643,6 @@ zs1s2_(double *zrr, double *zri, double *s1r,
  ***routines called  zabs,zexp_sub,zlog_sub
  */
 
-    /* Initialized data */
-    static double zeror = 0.;
-    static double zeroi = 0.;
-
     *nz = 0;
     double // complex s1
 	as1 = zabs(*s1r, *s1i),
@@ -3656,9 +3654,9 @@ zs1s2_(double *zrr, double *zri, double *s1r,
 	aln = -(*zrr) - *zrr + log(as1),
 	s1dr = *s1r,
 	s1di = *s1i;
-    *s1r = zeror;
-    *s1i = zeroi;
-    as1 = zeror;
+    *s1r = 0.;
+    *s1i = 0.;
+    as1 = 0.;
     if (aln >= -(*alim)) {
 	int idum;
 	double c1i, c1r;
@@ -3671,10 +3669,10 @@ zs1s2_(double *zrr, double *zri, double *s1r,
     }
 L10:
     if (fmax2(as1,as2) <= *ascle) {
-	*s1r = zeror;
-	*s1i = zeroi;
-	*s2r = zeror;
-	*s2i = zeroi;
+	*s1r = 0.;
+	*s1i = 0.;
+	*s2r = 0.;
+	*s2i = 0.;
 	*nz = 1;
 	*iuf = 0;
     }
@@ -3733,13 +3731,6 @@ int zmlri(double *zr, double *zi, double *fnu, int kode, int n,
  ***routines called  dgamln,zabs,zexp_sub,zlog_sub,zmlt
  */
 
-    /* Initialized data */
-
-    static double zeror = 0.;
-    static double zeroi = 0.;
-    static double coner = 1.;
-    static double conei = 0.;
-
     /* Local variables */
     int i, k, m, iaz, inu, kk, km, idum, ifnu, itime;
     double ak, bk, ap, at, az, p1i, p2i, p1r,p2r, ack, cki,ckr, fnf, fkk,
@@ -3765,10 +3756,10 @@ int zmlri(double *zr, double *zi, double *fnu, int kode, int n,
     cki = sti * at * raz;
     rzr = (str + str) * raz;
     rzi = (sti + sti) * raz;
-    p1r = zeror;
-    p1i = zeroi;
-    p2r = coner;
-    p2i = conei;
+    p1r = 0.;
+    p1i = 0.;
+    p2r = 1.;
+    p2i = 0.;
     ack = (at + 1.) * raz;
     rho = ack + sqrt(ack * ack - 1.);
     rho2 = rho * rho;
@@ -3803,10 +3794,10 @@ L20:
 /* -----------------------------------------------------------------------
      compute relative truncation error for ratios
  ----------------------------------------------------------------------- */
-    p1r = zeror;
-    p1i = zeroi;
-    p2r = coner;
-    p2i = conei;
+    p1r = 0.;
+    p1i = 0.;
+    p2r = 1.;
+    p2i = 0.;
     at = (double) (inu + 1);
     str = *zr * raz;
     sti = -(*zi) * raz;
@@ -3843,23 +3834,23 @@ L40:
      backward recurrence and sum normalizing relation
  ----------------------------------------------------------------------- */
     ++k;
-    kk = fmax2(i + iaz, k + inu);
+    kk = imax2(i + iaz, k + inu);
     fkk = (double) kk;
-    p1r = zeror;
-    p1i = zeroi;
+    p1r = 0.;
+    p1i = 0.;
 /* -----------------------------------------------------------------------
      scale p2 and sum by scle
  ----------------------------------------------------------------------- */
     p2r = scle;
-    p2i = zeroi;
+    p2i = 0.;
     fnf = *fnu - (double) ifnu;
     tfnf = fnf + fnf;
     bk = dgamln(fkk + tfnf + 1., &idum)
 	- dgamln(fkk + 1., &idum)
 	- dgamln(tfnf + 1., &idum);
     bk = exp(bk);
-    sumr = zeror;
-    sumi = zeroi;
+    sumr = 0.;
+    sumi = 0.;
     km = kk - inu;
     for (i = 1; i <= km; ++i) {
 	ptr = p2r;
@@ -3919,7 +3910,7 @@ L90:
     ptr = *zr;
     pti = *zi;
     if (kode == 2) {
-	ptr = zeror;
+	ptr = 0.;
     }
     zlog_sub__(&rzr, &rzi, &str, &sti, &idum);
     p1r = -fnf * str + ptr;
@@ -4072,12 +4063,6 @@ zseri_(double *zr, double *zi, double *fnu,
  ***routines called  dgamln,zuchk,zabs,zdiv,zlog_sub,zmlt
  ***end prologue  zseri
  */
-    /* Initialized data */
-    static double zeror = 0.;
-    static double zeroi = 0.;
-    static double coner = 1.;
-    static double conei = 0.;
-
     /* Local variables */
     static int i, k, l, m;
     static double s, aa;
@@ -4115,8 +4100,8 @@ zseri_(double *zr, double *zi, double *fnu,
     }
     hzr = *zr * .5;
     hzi = *zi * .5;
-    czr = zeror;
-    czi = zeroi;
+    czr = 0.;
+    czi = 0.;
     if (az <= rtr1) {
 	goto L10;
     }
@@ -4126,7 +4111,7 @@ L10:
     nn = *n;
     zlog_sub__(&hzr, &hzi, &ckr, &cki, &idum);
 L20:
-    dfnu = *fnu + (double) ((float) (nn - 1));
+    dfnu = *fnu + (double) (nn - 1);
     fnup = dfnu + 1.;
 /* -----------------------------------------------------------------------
      underflow test
@@ -4143,8 +4128,8 @@ L20:
     }
 L30:
     ++(*nz);
-    yr[nn] = zeror;
-    yi[nn] = zeroi;
+    yr[nn] = 0.;
+    yi[nn] = 0.;
     if (acz > dfnu) {
 	goto L190;
     }
@@ -4171,15 +4156,15 @@ L50:
     atol = *tol * acz / fnup;
     il = imin2(2,nn);
     for (i = 1; i <= il; ++i) {
-	dfnu = *fnu + (double) ((float) (nn - i));
+	dfnu = *fnu + (double) (nn - i);
 	fnup = dfnu + 1.;
-	s1r = coner;
-	s1i = conei;
+	s1r = 1.;
+	s1i = 0.;
 	if (acz < *tol * fnup) {
 	    goto L70;
 	}
-	ak1r = coner;
-	ak1i = conei;
+	ak1r = 1.;
+	ak1i = 0.;
 	ak = fnup + 2.;
 	s = fnup;
 	aa = 2.;
@@ -4225,7 +4210,7 @@ L90:
 	return;
     }
     k = nn - 2;
-    ak = (double) ((float) k);
+    ak = (double) k;
     raz = 1. / az;
     str = *zr * raz;
     sti = -(*zi) * raz;
@@ -4285,20 +4270,20 @@ L150:
 	--(*nz);
     }
 L160:
-    yr[1] = zeror;
-    yi[1] = zeroi;
+    yr[1] = 0.;
+    yi[1] = 0.;
     if (*fnu != 0.) {
 	goto L170;
     }
-    yr[1] = coner;
-    yi[1] = conei;
+    yr[1] = 1.;
+    yi[1] = 0.;
 L170:
     if (*n == 1) {
 	return;
     }
     for (i = 2; i <= *n; ++i) {
-	yr[i] = zeror;
-	yi[i] = zeroi;
+	yr[i] = 0.;
+	yi[i] = 0.;
     }
     return;
 /* -----------------------------------------------------------------------
@@ -4330,10 +4315,6 @@ int zasyi(double *zr, double *zi, double *fnu,
 
     /* Initialized data */
     static double rtpi = .159154943091895336; // = 1/(2 pi)
-    static double zeror = 0.;
-    static double zeroi = 0.;
-    static double coner = 1.;
-    static double conei = 0.;
 
     /* Local variables */
     static int i, j, k, m, ib, il, jl, nn, inu, koded;
@@ -4354,7 +4335,7 @@ int zasyi(double *zr, double *zi, double *fnu,
     arm = DBL_MIN * 1e3;
     rtr1 = sqrt(arm);
     il = imin2(2, n);
-    dfnu = *fnu + (double) ((float) (n - il));
+    dfnu = *fnu + (double) (n - il);
 /* -----------------------------------------------------------------------
      overflow test
  ----------------------------------------------------------------------- */
@@ -4367,7 +4348,7 @@ int zasyi(double *zr, double *zi, double *fnu,
     czr = *zr;
     czi = *zi;
     if (kode == 2) {
-	czr = zeror;
+	czr = 0.;
 	czi = *zi;
     }
     if (fabs(czr) > elim) {
@@ -4395,19 +4376,19 @@ int zasyi(double *zr, double *zi, double *fnu,
  ----------------------------------------------------------------------- */
     aez = az * 8.;
     s = tol / aez;
-    jl = (int) ((float) (rl + rl)) + 2;
-    p1r = zeror;
-    p1i = zeroi;
+    jl = (int) (rl + rl) + 2;
+    p1r = 0.;
+    p1i = 0.;
     if (*zi != 0.) {
 	/* -----------------------------------------------------------------------
 	   calculate exp(pi*(0.5+fnu+n-il)*i) to minimize losses of
 	   significance when fnu or n is large
 	   ----------------------------------------------------------------------- */
-	inu = (int) ((float) (*fnu));
-	arg = (*fnu - (double) ((float) inu)) * pi;
+	inu = (int) *fnu;
+	arg = (*fnu - (double) inu) * pi;
 	inu = inu + n - il;
 	ak = -sin(arg);
-	bk = cos(arg);
+	bk =  cos(arg);
 	if (*zi < 0.) {
 	    bk = -bk;
 	}
@@ -4423,12 +4404,12 @@ int zasyi(double *zr, double *zi, double *fnu,
 	sqk = fdn - 1.;
 	atol = s * fabs(sqk);
 	sgn = 1.;
-	cs1r = coner;
-	cs1i = conei;
-	cs2r = coner;
-	cs2i = conei;
-	ckr = coner;
-	cki = conei;
+	cs1r = 1.;
+	cs1i = 0.;
+	cs2r = 1.;
+	cs2i = 0.;
+	ckr = 1.;
+	cki = 0.;
 	ak = 0.;
 	aa = 1.;
 	bb = aez;
@@ -4537,11 +4518,6 @@ int zuoik(double *zr, double *zi, double *fnu,
  ***end prologue  zuoik
  */
     int nuf = 0; // return value
-
-    /* Initialized data */
-
-    static double zeror = 0.;
-    static double zeroi = 0.;
 
     /* Local variables */
     int i, idum, iform, nn;
@@ -4653,8 +4629,8 @@ L80:
     }
 L90:
     for (i = 0; i < nn; ++i) {
-	yr[i] = zeror;
-	yi[i] = zeroi;
+	yr[i] = 0.;
+	yi[i] = 0.;
     }
     nuf = nn;
     return nuf;
@@ -4685,7 +4661,7 @@ L130:
      set underflows on i sequence
  ----------------------------------------------------------------------- */
 L140:
-    gnu = *fnu + (double) ((float) (nn - 1));
+    gnu = *fnu + (double) (nn - 1);
     if (iform != 2) {
 	int init = 0;
 	zunik_(&zrr, &zri, &gnu, &ikflg, &c__1, &tol, &init, &phir, &phii,
@@ -4722,8 +4698,8 @@ L140:
     }
 L180:
     --nn; // 0-indexing:
-    yr[nn] = zeror;
-    yi[nn] = zeroi;
+    yr[nn] = 0.;
+    yi[nn] = 0.;
     ++nuf;
     if (nn == 0) {
 	return nuf;
@@ -4775,10 +4751,6 @@ zacon_(double *zr, double *zi, double *fnu,
  ***routines called  zbinu,zbknu,zs1s2,zabs,zmlt
  ***end prologue  zacon
  */
-    /* Initialized data */
-
-    static double zeror = 0.;
-    static double coner = 1.;
 
     /* Local variables */
     int i, iuf, inu, kflag, nn, nw;
@@ -4817,7 +4789,7 @@ zacon_(double *zr, double *zi, double *fnu,
     s1i = cyi[0];
     fmr = (double) (*mr);
     sgn = -fsign(pi, fmr);
-    csgnr = zeror;
+    csgnr = 0.;
     csgni = sgn;
     if (*kode != 1) {
 	yy = -zni;
@@ -4831,8 +4803,8 @@ zacon_(double *zr, double *zi, double *fnu,
      when fnu is large
  ----------------------------------------------------------------------- */
     // L10:
-    inu = (int) ((float) (*fnu));
-    arg = (*fnu - (double) ((float) inu)) * sgn;
+    inu = (int) *fnu;
+    arg = (*fnu - (double) inu) * sgn;
     cpn = cos(arg);
     spn = sin(arg);
     cspnr = cpn;
@@ -4903,8 +4875,8 @@ zacon_(double *zr, double *zi, double *fnu,
  ----------------------------------------------------------------------- */
     cscl = 1. / tol;
     cscr = tol;
-    cssr[0] = cscl;    cssr[1] = coner;    cssr[2] = cscr;
-    csrr[0] = cscr;    csrr[1] = coner;    csrr[2] = cscl;
+    cssr[0] = cscl;    cssr[1] = 1.;    cssr[2] = cscr;
+    csrr[0] = cscr;    csrr[1] = 1.;    csrr[2] = cscl;
     bry [0] = ascle;   bry [1] = 1./ascle; bry [2] = DBL_MAX;
     as2 = zabs(s2r, s2i);
     if (as2 <= bry[0]) {
@@ -4997,10 +4969,6 @@ int zbinu(double *zr, double *zi, double *fnu,
 
  ***routines called  zabs,zasyi,zbuni,zmlri,zseri,zuoik,zwrsk
 */
-    /* Initialized data */
-    static double zeror = 0.;
-    static double zeroi = 0.;
-
     int nz = 0; // = return value
     int i, nw, nui, inw, nlast;
     double dfnu, cwi[2], cwr[2];
@@ -5089,8 +5057,8 @@ L80:
     if (nw < 0) {
 	nz = nn;
 	for (i = 0; i < nn; ++i) {
-	    cyr[i] = zeror;
-	    cyi[i] = zeroi;
+	    cyr[i] = 0.;
+	    cyi[i] = 0.;
 	}
 	return nz;
     }
@@ -5136,34 +5104,34 @@ double dgamln(double z, int *ierr)
 ***keywords  gamma function,logarithm of gamma function
 ***author  amos, donald e., sandia national laboratories
 ***purpose  to compute the logarithm of the gamma function
+
 ***description
 
-               **** a double precision routine ****
-         dgamln computes the natural log of the gamma function for
-         z > 0.  the asymptotic expansion is used to generate values
-         greater than zmin which are adjusted by the recursion
-         g(z+1)=z*g(z) for z <= zmin.  the function was made as
-         portable as possible by computimg zmin from the number of base
-         10 digits in a word, rln=amax1(-alog10(r1mach(4)),0.5e-18)
-         limited to 18 digits of (relative) accuracy.
+	dgamln computes the natural log of the gamma function for
+	z > 0.  the asymptotic expansion is used to generate values
+	greater than zmin which are adjusted by the recursion
+	g(z+1)=z*g(z) for z <= zmin.  the function was made as
+	portable as possible by computimg zmin from the number of base
+	10 digits in a word, rln=amax1(-alog10(r1mach(4)),0.5e-18)
+	limited to 18 digits of (relative) accuracy.
 
-         since int arguments are common, a table look up on 100
-         values is used for speed of execution.
+	since int arguments are common, a table look up on 100
+	values is used for speed of execution.
 
      description of arguments
 
-         input      z is d0uble precision
-           z      - argument, z > 0
+	input
+	  z      - z is double precision argument, z > 0
 
-         output      dgamln is double precision
-           dgamln  - natural log of the gamma function at z != 0
-           ierr    - error flag
-                     ierr=0, normal return, computation completed
-                     ierr=1, z <= 0,    no computation
+	output
+	  dgamln  - dgamln is double precision, natural log of the gamma function at z != 0
+	  ierr    - error flag
+		    ierr=0, normal return, computation completed
+		    ierr=1, z <= 0,    no computation
 
 
 *** references  computation of bessel functions of complex argument
-                 by d. e. amos, sand83-0083, may, 1983.
+		 by d. e. amos, sand83-0083, may, 1983.
 
 ***end prologue  dgamln
 */
@@ -5316,7 +5284,7 @@ zacai_(double *zr, double *zi, double *fnu,
     zni = -(*zi);
     az = zabs(*zr, *zi);
     nn = *n;
-    dfnu = *fnu + (double) ((float) (*n - 1));
+    dfnu = *fnu + (double) (*n - 1);
     if (az <= 2.) { // L10:
 	/* -----------------------------------------------------------------------
 	   power series for the i function
@@ -5429,30 +5397,26 @@ zunik_(double *zrr, double *zri, double *fnu,
 /***begin prologue  zunik
  ***refer to  zbesi,zbesk
 
-        zunik computes parameters for the uniform asymptotic
-        expansions of the i and k functions on ikflg= 1 or 2
-        respectively by
+	zunik computes parameters for the uniform asymptotic
+	expansions of the i and k functions on ikflg= 1 or 2
+	respectively by
 
-        w(fnu,zr) = phi*exp(zeta)*sum
+	w(fnu,zr) = phi*exp(zeta)*sum
 
-        where       zeta=-zeta1 + zeta2       or
-                          zeta1 - zeta2
+	where       zeta=-zeta1 + zeta2       or
+			  zeta1 - zeta2
 
-        the first call must have init=0. subsequent calls with the
-        same zr and fnu will return the i or k function on ikflg=
-        1 or 2 with no change in init. cwrk is a complex work
-        array. ipmtr=0 computes all parameters. ipmtr=1 computes phi,
-        zeta1,zeta2.
+	the first call must have init=0. subsequent calls with the
+	same zr and fnu will return the i or k function on ikflg=
+	1 or 2 with no change in init. cwrk is a complex work
+	array. ipmtr=0 computes all parameters. ipmtr=1 computes phi,
+	zeta1,zeta2.
 
  ***routines called  zdiv,zlog_sub,zsqrt_sub
  ***end prologue  zunik
  */
     /* Initialized data */
 
-    static double zeror = 0.;
-    static double zeroi = 0.;
-    static double coner = 1.;
-    static double conei = 0.;
     static double con[2] = { .398942280401432678,1.25331413731550025 };
     static double c__[120] = { 1.,-.208333333333333333,.125,
 	    .334201388888888889,-.401041666666666667,.0703125,
@@ -5533,18 +5497,18 @@ zunik_(double *zrr, double *zri, double *fnu,
     // L15:
     tr = *zrr * rfn;
     ti = *zri * rfn;
-    sr = coner + (tr * tr - ti * ti);
-    si = conei + (tr * ti + ti * tr);
+    sr = 1. + (tr * tr - ti * ti);
+    si = 0. + (tr * ti + ti * tr);
     zsqrt_sub__(&sr, &si, &srr, &sri);
-    str = coner + srr;
-    sti = conei + sri;
+    str = 1. + srr;
+    sti = 0. + sri;
     zdiv(str, sti, tr, ti, &znr, &zni);
     zlog_sub__(&znr, &zni, &str, &sti, &idum);
     *zeta1r = *fnu * str;
     *zeta1i = *fnu * sti;
     *zeta2r = *fnu * srr;
     *zeta2i = *fnu * sri;
-    zdiv(coner, conei, srr, sri, &tr, &ti);
+    zdiv(1., 0., srr, sri, &tr, &ti);
     srr = tr * rfn;
     sri = ti * rfn;
     zsqrt_sub__(&srr, &sri, &cwrkr[16], &cwrki[16]);
@@ -5553,16 +5517,16 @@ zunik_(double *zrr, double *zri, double *fnu,
     if (*ipmtr != 0) {
 	return 0;
     }
-    zdiv(coner, conei, sr, si, &t2r, &t2i);
-    cwrkr[1] = coner;
-    cwrki[1] = conei;
-    crfnr = coner;
-    crfni = conei;
+    zdiv(1., 0., sr, si, &t2r, &t2i);
+    cwrkr[1] = 1.;
+    cwrki[1] = 0.;
+    crfnr = 1.;
+    crfni = 0.;
     ac = 1.;
     l = 1;
     for (k = 2; k <= 15; ++k) {
-	sr = zeror;
-	si = zeroi;
+	sr = 0.;
+	si = 0.;
 	for (j = 1; j <= k; ++j) {
 	    ++l;
 	    str = sr * t2r - si * t2i + c__[l - 1];
@@ -5590,8 +5554,8 @@ L40:
 /* -----------------------------------------------------------------------
      compute sum for the i function
  ----------------------------------------------------------------------- */
-    sr = zeror;
-    si = zeroi;
+    sr = 0.;
+    si = 0.;
     for (i = 1; i <= *init; ++i) {
 	sr += cwrkr[i];
 	si += cwrki[i];
@@ -5605,9 +5569,9 @@ L60:
 /* -----------------------------------------------------------------------
      compute sum for the k function
  ----------------------------------------------------------------------- */
-    sr = zeror;
-    si = zeroi;
-    tr = coner;
+    sr = 0.;
+    si = 0.;
+    tr = 1.;
     for (i = 1; i <= *init; ++i) {
 	sr += tr * cwrkr[i];
 	si += tr * cwrki[i];
@@ -5631,30 +5595,30 @@ zunhj_(double *zr, double *zi, double *fnu,
  ***refer to  zbesi,zbesk
 
      references
-         handbook of mathematical functions by m. abramowitz and i.a.
-         stegun, ams55, national bureau of standards, 1965, chapter 9.
+	handbook of mathematical functions by m. abramowitz and i.a.
+	stegun, ams55, national bureau of standards, 1965, chapter 9.
 
-         asymptotics and special functions by f.w.j. olver, academic
-         press, n.y., 1974, page 420
+	asymptotics and special functions by f.w.j. olver, academic
+	press, n.y., 1974, page 420
 
      abstract
-         zunhj computes parameters for bessel functions c(fnu,z) =
-         J(fnu,z), Y(fnu,z) or H(i,fnu,z) i=1,2 for large orders fnu
-         by means of the uniform asymptotic expansion
+	zunhj computes parameters for bessel functions c(fnu,z) =
+	J(fnu,z), Y(fnu,z) or H(i,fnu,z) i=1,2 for large orders fnu
+	by means of the uniform asymptotic expansion
 
-         c(fnu,z)=c1*phi*( asum*airy(arg) + c2*bsum*dairy(arg) )
+	c(fnu,z)=c1*phi*( asum*airy(arg) + c2*bsum*dairy(arg) )
 
-         for proper choices of c1, c2, airy and dairy where airy is
-         an airy function and dairy is its derivative.
+	for proper choices of c1, c2, airy and dairy where airy is
+	an airy function and dairy is its derivative.
 
-               (2/3)*fnu*zeta**1.5 = zeta1-zeta2,
+	      (2/3)*fnu*zeta**1.5 = zeta1-zeta2,
 
-         zeta1=0.5*fnu*clog((1+w)/(1-w)), zeta2=fnu*w for scaling
-         purposes in airy functions from cairy or cbiry.
+	zeta1=0.5*fnu*clog((1+w)/(1-w)), zeta2=fnu*w for scaling
+	purposes in airy functions from cairy or cbiry.
 
-         mconj=sign of aimag(z), but is ambiguous when z is float and
-         must be specified. ipmtr=0 returns all parameters. ipmtr=
-         1 computes all except asum and bsum.
+	mconj=sign of aimag(z), but is ambiguous when z is float and
+	must be specified. ipmtr=0 returns all parameters.
+	ipmtr=1 computes all except asum and bsum.
 
  ***routines called  zabs,zdiv,zlog_sub,zsqrt_sub
  ***end prologue  zunhj
@@ -5910,11 +5874,6 @@ zunhj_(double *zr, double *zi, double *fnu,
 	    .0118338262398482403 };
     static double ex1 = .333333333333333333;
     static double ex2 = .666666666666666667;
-    static double zeror = 0.;
-    static double zeroi = 0.;
-    static double coner = 1.;
-    static double conei = 0.;
-
 
     /* Local variables */
     static int j, k, l, m, l1, l2, is, jr, ks, ju,
@@ -5957,8 +5916,8 @@ zunhj_(double *zr, double *zi, double *fnu,
     fn13 = pow(*fnu, ex1);
     fn23 = fn13 * fn13;
     rfn13 = 1. / fn13;
-    w2r = coner - zbr * zbr + zbi * zbi;
-    w2i = conei - zbr * zbi - zbr * zbi;
+    w2r = 1. - zbr * zbr + zbi * zbi;
+    w2i = 0. - zbr * zbi - zbr * zbi;
     aw2 = zabs(w2r, w2i);
     if (aw2 > .25) {
 	goto L130;
@@ -5967,10 +5926,10 @@ zunhj_(double *zr, double *zi, double *fnu,
      power series for cabs(w2) <= 0.25d0
  ----------------------------------------------------------------------- */
     k = 1;
-    p_r[0] = coner;
-    p_i[0] = conei;
+    p_r[0] = 1.;
+    p_i[0] = 0.;
     sumar = gama[0];
-    sumai = zeroi;
+    sumai = 0.;
     ap[0] = 1.;
     if (aw2 < *tol) {
 	goto L20;
@@ -5996,8 +5955,8 @@ L20:
     zsqrt_sub__(&w2r, &w2i, &str, &sti);
     *zeta2r = str * *fnu;
     *zeta2i = sti * *fnu;
-    str = coner + ex2 * (zetar * zar - zetai * zai);
-    sti = conei + ex2 * (zetar * zai + zetai * zar);
+    str = 1. + ex2 * (zetar * zar - zetai * zai);
+    sti = 0. + ex2 * (zetar * zai + zetai * zar);
     *zeta1r = str * *zeta2r - sti * *zeta2i;
     *zeta1i = str * *zeta2i + sti * *zeta2r;
     zar += zar;
@@ -6011,14 +5970,14 @@ L20:
 /* -----------------------------------------------------------------------
      sum series for asum and bsum
  ----------------------------------------------------------------------- */
-    sumbr = zeror;
-    sumbi = zeroi;
+    sumbr = 0.;
+    sumbi = 0.;
     for (k = 1; k <= kmax; ++k) {
 	sumbr += p_r[k - 1] * beta[k - 1];
 	sumbi += p_i[k - 1] * beta[k - 1];
     }
-    *asumr = zeror;
-    *asumi = zeroi;
+    *asumr = 0.;
+    *asumi = 0.;
     *bsumr = sumbr;
     *bsumi = sumbi;
     l1 = 0;
@@ -6037,8 +5996,8 @@ L20:
 	if (ias == 1) {
 	    goto L60;
 	}
-	sumar = zeror;
-	sumai = zeroi;
+	sumar = 0.;
+	sumai = 0.;
 	for (k = 1; k <= kmax; ++k) {
 	    m = l1 + k;
 	    sumar += p_r[k - 1] * alfa[m - 1];
@@ -6057,8 +6016,8 @@ L60:
 	if (ibs == 1) {
 	    goto L90;
 	}
-	sumbr = zeror;
-	sumbi = zeroi;
+	sumbr = 0.;
+	sumbi = 0.;
 	for (k = 1; k <= kmax; ++k) {
 	    m = l2 + k;
 	    sumbr += p_r[k - 1] * beta[m - 1];
@@ -6079,7 +6038,7 @@ L90:
 	l2 += 30;
     }
 L110:
-    *asumr += coner;
+    *asumr += 1.;
     pp = rfnu * rfn13;
     *bsumr *= pp;
     *bsumi *= pp;
@@ -6096,7 +6055,7 @@ L130:
     if (wi < 0.) {
 	wi = 0.;
     }
-    str = coner + wr;
+    str = 1. + wr;
     sti = wi;
     zdiv(str, sti, zbr, zbi, &zar, &zai);
     zlog_sub__(&zar, &zai, &zcr, &zci, &idum);
@@ -6171,8 +6130,8 @@ L140:
     upi[1] = str * tfni + sti * tfnr;
     *bsumr = upr[1] + zcr;
     *bsumi = upi[1] + zci;
-    *asumr = zeror;
-    *asumi = zeroi;
+    *asumr = 0.;
+    *asumi = 0.;
     if (rfnu < *tol) {
 	goto L220;
     }
@@ -6180,8 +6139,8 @@ L140:
     przthi = rzthi;
     ptfnr = tfnr;
     ptfni = tfni;
-    upr[0] = coner;
-    upi[0] = conei;
+    upr[0] = 1.;
+    upi[0] = 0.;
     pp = 1.;
     btol = *tol * (fabs(*bsumr) + fabs(*bsumi));
     ks = 0;
@@ -6200,7 +6159,7 @@ L140:
 	    ++kp1;
 	    ++l;
 	    zar = c__[l - 1];
-	    zai = zeroi;
+	    zai = 0.;
 	    for (j = 2; j <= kp1; ++j) {
 		++l;
 		str = zar * t2r - t2i * zai + c__[l - 1];
@@ -6262,7 +6221,7 @@ L200:
 	}
     }
 L220:
-    *asumr += coner;
+    *asumr += 1.;
     str = -(*bsumr) * rfn13;
     sti = -(*bsumi) * rfn13;
     zdiv(str, sti, rtztr, rtzti, bsumr, bsumi);
@@ -6285,11 +6244,6 @@ void zunk1_(double *zr, double *zi, double *fnu,
  ***routines called  zkscl,zs1s2,zuchk,zunik,zabs
  ***end prologue  zunk1
  */
-
-    /* Initialized data */
-    static double zeror = 0.;
-    static double zeroi = 0.;
-    static double coner = 1.;
 
     /* Local variables */
     static int i, j, k, m, ib, ic, il, kk, nw;
@@ -6333,7 +6287,7 @@ void zunk1_(double *zr, double *zi, double *fnu,
     cscl = 1. / *tol;
     crsc = *tol;
     cssr[0] = cscl;      csrr[0] = crsc;
-    cssr[1] = coner;     csrr[1] = coner;
+    cssr[1] = 1.;     csrr[1] = 1.;
     cssr[2] = crsc;      csrr[2] = cscl;
 
     bry[0] = DBL_MIN * 1e3 / *tol;
@@ -6351,7 +6305,7 @@ void zunk1_(double *zr, double *zi, double *fnu,
      j flip flops between 1 and 2 in j = 3 - j
  ----------------------------------------------------------------------- */
 	j = 3 - j;
-	fn = *fnu + (double) ((float) (i - 1));
+	fn = *fnu + (double) (i - 1);
 	init[j - 1] = 0;
 	zunik_(&zrr, &zri, &fn, &c__2, &c__0, tol, &init[j - 1],
 	       &phir[j - 1], &phii[j - 1],
@@ -6441,17 +6395,17 @@ L60:
 	    goto L300;
 	}
 	kdflg = 1;
-	yr[i] = zeror;
-	yi[i] = zeroi;
+	yr[i] = 0.;
+	yi[i] = 0.;
 	++(*nz);
 	if (i == 1) {
 	    goto L70;
 	}
-	if (yr[i - 1] == zeror && yi[i - 1] == zeroi) {
+	if (yr[i - 1] == 0. && yi[i - 1] == 0.) {
 	    goto L70;
 	}
-	yr[i - 1] = zeror;
-	yi[i - 1] = zeroi;
+	yr[i - 1] = 0.;
+	yi[i - 1] = 0.;
 	++(*nz);
 L70:
 	;
@@ -6474,7 +6428,7 @@ L75:
      test last member for underflow and overflow. set sequence to zero
      on underflow.
  ----------------------------------------------------------------------- */
-    fn = *fnu + (double) ((float) (*n - 1));
+    fn = *fnu + (double) (*n - 1);
     ipard = 1;
     if (*mr != 0) {
 	ipard = 0;
@@ -6524,8 +6478,8 @@ L95:
     }
     *nz = *n;
     for (int i = 1; i <= *n; ++i) {
-	yr[i] = zeror;
-	yi[i] = zeroi;
+	yr[i] = 0.;
+	yi[i] = 0.;
     }
     return;
 /* ---------------------------------------------------------------------------
@@ -6588,8 +6542,8 @@ L160:
      cspn and csgn are coeff of k and i functions resp.
  ----------------------------------------------------------------------- */
     csgni = sgn;
-    inu = (int) ((float) (*fnu));
-    fnf = *fnu - (double) ((float) inu);
+    inu = (int) *fnu;
+    fnf = *fnu - (double) inu;
     ifn = inu + *n - 1;
     ang = fnf * sgn;
     cspnr = cos(ang);
@@ -6607,7 +6561,7 @@ L170:
     --ib;
     ic = ib - 1;
     for (k = 1; k <= *n; ++k) {
-	fn = *fnu + (double) ((float) (kk - 1));
+	fn = *fnu + (double) (kk - 1);
 /* -----------------------------------------------------------------------
      logic to sort out cases whose parameters were set for the k
      function above
@@ -6704,8 +6658,8 @@ L220:
 	if (nw == 0) {
 	    goto L230;
 	}
-	s2r = zeror;
-	s2i = zeroi;
+	s2r = 0.;
+	s2i = 0.;
 L230:
 	cyr[kdflg - 1] = s2r;
 	cyi[kdflg - 1] = s2i;
@@ -6742,8 +6696,8 @@ L260:
 	if (rs1 > 0.) {
 	    goto L300;
 	}
-	s2r = zeror;
-	s2i = zeroi;
+	s2r = 0.;
+	s2i = 0.;
 	goto L230;
 L270:
 	;
@@ -6765,7 +6719,7 @@ L275:
     s2i = cyi[1];
     csr = csrr[iflag - 1];
     ascle = bry[iflag - 1];
-    fn = (double) ((float) (inu + il));
+    fn = (double) (inu + il);
     for (i = 1; i <= il; ++i) {
 	c2r = s2r;
 	c2i = s2i;
@@ -6841,9 +6795,6 @@ void zunk2_(double *zr, double *zi, double *fnu,
 
     /* Initialized data */
 
-    static double zeror = 0.;
-    static double zeroi = 0.;
-    static double coner = 1.;
     static double cr1r = 1.;
     static double cr1i = 1.73205080756887729;
     static double cr2r = -.5;
@@ -6892,10 +6843,10 @@ void zunk2_(double *zr, double *zi, double *fnu,
     cscl = 1. / *tol;
     crsc = *tol;
     cssr[0] = cscl;
-    cssr[1] = coner;
+    cssr[1] = 1.;
     cssr[2] = crsc;
     csrr[0] = crsc;
-    csrr[1] = coner;
+    csrr[1] = 1.;
     csrr[2] = cscl;
     bry[0] = DBL_MIN * 1e3 / *tol;
     bry[1] = 1. / bry[0];
@@ -6911,7 +6862,7 @@ void zunk2_(double *zr, double *zi, double *fnu,
     zni = -zrr;
     zbr = zrr;
     zbi = zri;
-    inu = (int) ((float) (*fnu));
+    inu = (int) *fnu;
     fnf = *fnu - (double) inu;
     ang = -hpi * fnf;
     car = cos(ang);
@@ -6939,7 +6890,7 @@ void zunk2_(double *zr, double *zi, double *fnu,
 	  j flip flops between 1 and 2 in j = 3 - j
 	  --------------------------------------------------------------- */
 	j = 3 - j;
-	fn = *fnu + (double) ((float) (i - 1));
+	fn = *fnu + (double) (i - 1);
 	zunhj_(&znr, &zni, &fn, &c__0, tol, &phir[j - 1], &phii[j - 1],
 	       &argr[j - 1], &argi[j - 1], &zeta1r[j - 1], &zeta1i[j - 1],
 	       &zeta2r[j - 1], &zeta2i[j - 1],
@@ -7046,15 +6997,15 @@ L70:
 	    goto L320;
 	}
 	kdflg = 1;
-	yr[i] = zeror;
-	yi[i] = zeroi;
+	yr[i] = 0.;
+	yi[i] = 0.;
 	++(*nz);
 	str = csi;
 	csi = -csr;
 	csr = str;
-	if (i > 1 && (yr[i - 1] != zeror || yi[i - 1] != zeroi)) {
-	    yr[i - 1] = zeror;
-	    yi[i - 1] = zeroi;
+	if (i > 1 && (yr[i - 1] != 0. || yi[i - 1] != 0.)) {
+	    yr[i - 1] = 0.;
+	    yi[i - 1] = 0.;
 	    ++(*nz);
 	}
 L80:
@@ -7077,7 +7028,7 @@ L85:
      test last member for underflow and overflow. set sequence to zero
      on underflow.
  ----------------------------------------------------------------------- */
-    fn = *fnu + (double) ((float) (*n - 1));
+    fn = *fnu + (double) (*n - 1);
     ipard = 1;
     if (*mr != 0) {
 	ipard = 0;
@@ -7125,8 +7076,8 @@ L105:
     }
     *nz = *n;
     for (i = 1; i <= *n; ++i) {
-	yr[i] = zeror;
-	yi[i] = zeroi;
+	yr[i] = 0.;
+	yi[i] = 0.;
     }
     return;
 L120:
@@ -7220,7 +7171,7 @@ L190:
     --ib;
     ic = ib - 1;
     for (k = 1; k <= *n; ++k) {
-	fn = *fnu + (double) ((float) (kk - 1));
+	fn = *fnu + (double) (kk - 1);
 /* -----------------------------------------------------------------------
      logic to sort out cases whose parameters were set for the k
      function above
@@ -7323,8 +7274,8 @@ L240:
 	if (nw == 0) {
 	    goto L250;
 	}
-	s2r = zeror;
-	s2i = zeroi;
+	s2r = 0.;
+	s2i = 0.;
 L250:
 	if (yy <= 0.) {
 	    s2i = -s2i;
@@ -7368,8 +7319,8 @@ L280:
 	if (rs1 > 0.) {
 	    goto L320;
 	}
-	s2r = zeror;
-	s2i = zeroi;
+	s2r = 0.;
+	s2i = 0.;
 	goto L250;
 L290:
 	;
@@ -7391,7 +7342,7 @@ L295:
     s2i = cyi[1];
     csr = csrr[iflag - 1];
     ascle = bry[iflag - 1];
-    fn = (double) ((float) (inu + il));
+    fn = (double) (inu + il);
     for (i = 1; i <= il; ++i) {
 	c2r = s2r;
 	c2i = s2i;
@@ -7485,8 +7436,8 @@ int zbuni(double *zr, double *zi, double *fnu,
     if (nui == 0) {
 	goto L60;
     }
-    fnui = (double) ((float) (nui));
-    dfnu = *fnu + (double) ((float) (n - 1));
+    fnui = (double) (nui);
+    dfnu = *fnu + (double) (n - 1);
     gnu = dfnu + fnui;
     if (iform == 2) { /* L10: */
 	/* -----------------------------------------------------------------------
@@ -7586,7 +7537,7 @@ L30:
 	return nz;
     }
     nl = n - 1;
-    fnui = (double) ((float) nl);
+    fnui = (double) nl;
     k = nl;
     for (i = 1; i <= nl; ++i) {
 	str = s2r;
@@ -7676,11 +7627,6 @@ void zuni1_(double *zr, double *zi, double *fnu, int *kode, int *n,
  ***routines called  zuchk,zunik,zuoik,zabs
 ***end prologue  zuni1 */
 
-    /* Initialized data */
-    static double zeror = 0.;
-    static double zeroi = 0.;
-    static double coner = 1.;
-
     /* Local variables */
     static int i, k, m, nd, nn, nw, nuf, init, iflag;
 /* complex cfn,cone,crsc,cscl,csr,css,cwrk,czero,c1,c2,phi,rz,sum,s1,
@@ -7707,10 +7653,10 @@ void zuni1_(double *zr, double *zi, double *fnu, int *kode, int *n,
     cscl = 1. / *tol;
     crsc = *tol;
     cssr[0] = cscl;
-    cssr[1] = coner;
+    cssr[1] = 1.;
     cssr[2] = crsc;
     csrr[0] = crsc;
-    csrr[1] = coner;
+    csrr[1] = 1.;
     csrr[2] = cscl;
     bry[0] = DBL_MIN * 1e3 / *tol;
 /* -----------------------------------------------------------------------
@@ -7742,7 +7688,7 @@ L20:
 L30:
     nn = imin2(2,nd);
     for (i = 1; i <= nn; ++i) {
-	fn = *fnu + (double) ((float) (nd - i));
+	fn = *fnu + (double) (nd - i);
 	init = 0;
 	zunik_(zr, zi, &fn, &c__1, &c__0, tol, &init, &phir, &phii, &zeta1r, &
 		zeta1i, &zeta2r, &zeta2i, &sumr, &sumi, cwrkr, cwrki);
@@ -7834,7 +7780,7 @@ L70:
     c1r = csrr[iflag - 1];
     ascle = bry[iflag - 1];
     k = nd - 2;
-    fn = (double) ((float) k);
+    fn = (double) k;
     for (i = 3; i <= nd; ++i) {
 	c2r = s2r;
 	c2i = s2i;
@@ -7880,8 +7826,8 @@ L110:
     if (rs1 > 0.) {
 	goto L120;
     }
-    yr[nd] = zeror;
-    yi[nd] = zeroi;
+    yr[nd] = 0.;
+    yi[nd] = 0.;
     ++(*nz);
     --nd;
     if (nd == 0) {
@@ -7896,7 +7842,7 @@ L110:
     if (nd == 0) {
 	goto L100;
     }
-    fn = *fnu + (double) ((float) (nd - 1));
+    fn = *fnu + (double) (nd - 1);
     if (fn >= *fnul) {
 	goto L30;
     }
@@ -7911,8 +7857,8 @@ L130:
     }
     *nz = *n;
     for (i = 1; i <= *n; ++i) {
-	yr[i] = zeror;
-	yi[i] = zeroi;
+	yr[i] = 0.;
+	yi[i] = 0.;
     }
     return;
 } /* zuni1_ */
@@ -7939,9 +7885,6 @@ void zuni2_(double *zr, double *zi, double *fnu,
  */
 
     /* Initialized data */
-    static double zeror = 0.;
-    static double zeroi = 0.;
-    static double coner = 1.;
     static double cipr[4] = { 1.,0.,-1.,0. };
     static double cipi[4] = { 0.,1.,0.,-1. };
 
@@ -7977,10 +7920,10 @@ void zuni2_(double *zr, double *zi, double *fnu,
     cscl = 1. / *tol;
     crsc = *tol;
     cssr[0] = cscl;
-    cssr[1] = coner;
+    cssr[1] = 1.;
     cssr[2] = crsc;
     csrr[0] = crsc;
-    csrr[1] = coner;
+    csrr[1] = 1.;
     csrr[2] = cscl;
     bry[0] = DBL_MIN * 1e3 / *tol;
 /* -----------------------------------------------------------------------
@@ -7990,9 +7933,9 @@ void zuni2_(double *zr, double *zi, double *fnu,
     zni = -(*zr);
     zbr = *zr;
     zbi = *zi;
-    cidi = -coner;
-    inu = (int) ((float) (*fnu));
-    ang = hpi * (*fnu - (double) ((float) inu));
+    cidi = -1.;
+    inu = (int) *fnu;
+    ang = hpi * (*fnu - (double) inu);
     c2r = cos(ang);
     c2i = sin(ang);
     car = c2r;
@@ -8038,7 +7981,7 @@ L30:
 L40:
     nn = imin2(2,nd);
     for (int i = 1; i <= nn; ++i) {
-	fn = *fnu + (double) ((float) (nd - i));
+	fn = *fnu + (double) (nd - i);
 	zunhj_(&znr, &zni, &fn, &c__0, tol, &phir, &phii, &argr, &argi, &
 		zeta1r, &zeta1i, &zeta2r, &zeta2i, &asumr, &asumi, &bsumr, &
 		bsumi);
@@ -8147,7 +8090,7 @@ L70:
     c1r = csrr[iflag - 1];
     ascle = bry[iflag - 1];
     k = nd - 2;
-    fn = (double) ((float) k);
+    fn = (double) k;
     for (int i = 3; i <= nd; ++i) {
 	c2r = s2r;
 	c2i = s2i;
@@ -8161,28 +8104,25 @@ L70:
 	yi[k] = c2i;
 	--k;
 	fn += -1.;
-	if (iflag >= 3) {
-	    goto L100;
+	if (iflag < 3) {
+	    str = fabs(c2r);
+	    sti = fabs(c2i);
+	    c2m = fmax2(str,sti);
+	    if (c2m > ascle) {
+		ascle = bry[iflag];
+		s1r *= c1r;
+		s1i *= c1r;
+		s2r = c2r;
+		s2i = c2i;
+		s1r *= cssr[iflag];
+		s1i *= cssr[iflag];
+		s2r *= cssr[iflag];
+		s2i *= cssr[iflag];
+		c1r  = csrr[iflag];
+		++iflag;
+	    }
 	}
-	str = fabs(c2r);
-	sti = fabs(c2i);
-	c2m = fmax2(str,sti);
-	if (c2m <= ascle) {
-	    goto L100;
-	}
-	++iflag;
-	ascle = bry[iflag - 1];
-	s1r *= c1r;
-	s1i *= c1r;
-	s2r = c2r;
-	s2i = c2i;
-	s1r *= cssr[iflag - 1];
-	s1i *= cssr[iflag - 1];
-	s2r *= cssr[iflag - 1];
-	s2i *= cssr[iflag - 1];
-	c1r = csrr[iflag - 1];
-L100:
-	;
+	// L100:
     }
 L110:
     return;
@@ -8193,8 +8133,8 @@ L120:
 /* -----------------------------------------------------------------------
      set underflow and update parameters
  ----------------------------------------------------------------------- */
-    yr[nd] = zeror;
-    yi[nd] = zeroi;
+    yr[nd] = 0.;
+    yi[nd] = 0.;
     ++(*nz);
     --nd;
     if (nd == 0) {
@@ -8209,7 +8149,7 @@ L120:
     if (nd == 0) {
 	goto L110;
     }
-    fn = *fnu + (double) ((float) (nd - 1));
+    fn = *fnu + (double) (nd - 1);
     if (fn < *fnul) {
 	goto L130;
     }
@@ -8241,8 +8181,8 @@ L150:
     }
     *nz = *n;
     for (int i = 1; i <= *n; ++i) {
-	yr[i] = zeror;
-	yi[i] = zeroi;
+	yr[i] = 0.;
+	yi[i] = 0.;
     }
     return;
 } /* zuni2_ */
