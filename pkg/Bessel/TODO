@@ -18,12 +18,15 @@
    *s*eries and asymptotic functions  besselIs(), besselIasym(), besselI.nuAsym(), besselK.nuAsym()
   ---> R/I-fn.R || Mostly DONE, but
  *Why* is `I.nuAsym(*, expon.scaled=TRUE, k.max)` not particularly good ??? see "why" in ./tests/IJKY.R
+** TODO: both `besselI.nuAsym()` and `besselK.nuAsym()` have    `sqrt(1 + z^2) ## << "FIXME": use hypot(.)`
+   --> want hypot() in R -- a cheap version and a better sqrt(1 + z^2) is
+       at end of ` ./R/lsum.R `
 * More Tests:
 ** besselI.ftrms() has *NO* code coverage
 ** DONE tests/IJKY.R -- add more, notably small |x|
 * Martin Maechler's plans and wish list for the  "Bessel" R package:
 ** TODO Implement series besselYs() for Y() as we have besselJs() .. started in ./R/Y-fn.R  <<<
-** TODO Vignette --> ./inst/doc/other-Bessels.Rnw
+** TODO Vignette --> ./inst/doc/other-Bessels.Rnw (very? unfinished)
 ** TODO More docu in ./man/Bessel.Rd
 ** DONE More docu in ./man/Hankel.Rd and ./man/Airy.Rd
 ** TODO besselKasym() - A.&S. 9.7.2 {parallel to besselIasym() which is A.&S. 9.7.1}
@@ -45,7 +48,7 @@
 *** 2026-01-01: mostly DONE, not yet committed, waiting for E-mail reply from David J Scott
 
 ** TODO Tobias Seitz, in his Ph.D. thesis, Oct 2017
-  (which MM was "co-leading" after the deadly accident of his principal supervisor Diethelm Würtz)
+  (which MM was "(co-)supervising" after the deadly accident of his principal supervisor Diethelm Würtz)
   used partly *better* algorithms than R's besselK() and {Bessel}'s BesselK()
   ==> ~/R/MM/NUMERICS/Bessel/logBesselK.R (and ..../logBesselK_tst.R )
       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^           ^^^^^^^^^^^^^^^^

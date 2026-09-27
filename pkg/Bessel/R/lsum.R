@@ -68,17 +68,24 @@ sqrt1pSqr <- function(z) {
     }
     r
 }
-## TODO: check etc !!!! ==> ~/R/MM/NUMERICS/sqrt1pSqr-hypot.R
+## TODO: check etc !!!! ==> ~/R/MM/NUMERICS/sqrt1pSqr-hypot.R  has better sqrt1pSqr() !!
 ## ====                     ---------------------------------
+## NB: Binomial series of (1+u)^(1/2), exact coefficients  c_j / 2^(2j-1) :
+{
+    k <- 0:14
+    print(quote=FALSE, width=130, # + rm space
+          chk <- formatC(ck <- choose(1/2, k) * 2^(2*k-1), width=1, format="fg"))
+    ## 0.5   1    -1   2    -5   14   -42  132  -429  1430  -4862  16796  -58786 208012 -742900
+    dput(round(ck)) # loses the 0.5
+    ## c(0, 1, -1, 2, -5, 14, -42, 132, -429, 1430, -4862, 16796, -58786, 208012, -742900)
+    ## correct :
+    ckT <- c(0.5, 1, -1, 2, -5, 14, -42, 132, -429, 1430, -4862, 16796, -58786, 208012, -742900)
+              all.equal(ckT, as.numeric(ck), tolerance = 0)
+    stopifnot(all.equal(ckT, as.numeric(ck), tolerance = 4e-16))
+}
 
 ## "FIXME": From ~/R/MM/NUMERICS/complex.R ,  15 Jan 2000 ((c) Martin Maechler):
 ##  -----   This will be better & faster __only__ in the  is.numeric() case
 hypot <- function(x,y) Mod(x + 1i*y)
+## i.e., not applicable to our possibly complex Bessel*() functions
 
-
-## NB: Binomial series of (1+u)^(1/2), exact coefficients  c_j / 2^(2j-1) :
-if(FALSE) {
-    k <- 0:14; noquote(formatC(choose(1/2, k) * 2^(2*k-1), w=1, format="fg"))
-    ##  [1] 0.5     1       -1      2       -5      14      -42     132     -429
-    ## [10] 1430    -4862   16796   -58786  208012  -742900
-}

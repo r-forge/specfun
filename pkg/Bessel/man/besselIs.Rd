@@ -1,5 +1,5 @@
-\name{bI}
-\alias{bI}
+\name{besselIs}
+\alias{bI}% deprecated
 \alias{besselIs}
 \title{Bessel I() function Simple Series Representation}
 \description{
@@ -11,6 +11,10 @@
 }
 \usage{
 besselIs(x, nu, nterm = 800, expon.scaled = FALSE, log = FALSE,
+         Ceps = if (isNum) 8e-16 else 2^(-x@.Data[[1]]@prec))
+
+## __Deprecated__ name :
+     bI (x, nu, nterm = 800, expon.scaled = FALSE, log = FALSE,
          Ceps = if (isNum) 8e-16 else 2^(-x@.Data[[1]]@prec))
 }
 \arguments{
@@ -39,7 +43,7 @@ besselIs(x, nu, nterm = 800, expon.scaled = FALSE, log = FALSE,
   vector of the same class and length as \code{x}.
 }
 \references{
-  Abramowitz, M., and Stegun, I. A. (1964,.., 1972).
+  Abramowitz, M., and Stegun, I. A. (1964--1972).
   \emph{Handbook of mathematical functions}
   (NBS AMS series 55, U.S. Dept. of Commerce).
 }

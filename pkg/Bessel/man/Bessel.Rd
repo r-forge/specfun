@@ -28,7 +28,7 @@ BesselY(z, nu, expon.scaled = FALSE, nSeq = 1, verbose = 0)
     notably from C code.}
 }
 \details{
-  The case \code{nu < 0} is handled by using simple formula from
+  The case \code{nu < 0} is handled by using a simple formula from
   Abramowitz and Stegun,  see details in \code{\link{besselI}()}.
 
   The scaling activated by \code{expon.scaled = TRUE} depends on the

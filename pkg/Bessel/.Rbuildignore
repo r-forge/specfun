@@ -2,6 +2,7 @@
 .Rhistory
 \.patch
 \+$
+(DESCRIPTION|NAMESPACE|TODO)\+
 auto/
 misc/
 R/.*\.R[-_+]
