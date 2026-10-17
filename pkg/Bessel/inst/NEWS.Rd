@@ -4,7 +4,15 @@
 \title{News for \R Package \pkg{Bessel}}
 \encoding{UTF-8}
 
-\section{Changes in version 0.7-1 (2026-09-28, svn r3..)}{
+\section{Changes in version 0.7-2 (2026-..-.., svn r...)}{
+  \subsection{New Features}{
+    \itemize{
+      \item .
+    }
+  }
+}
+
+\section{Changes in version 0.7-1 (2026-09-28, svn r367)}{
   \subsection{New Features}{
     \itemize{
       \item New \code{incompleteBesselK()} (calling C code) and

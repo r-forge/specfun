@@ -48,6 +48,8 @@ lssum <- function (lxabs, signs, l.off = apply(Re_(lxabs), 2, max), strict = TRU
 }
 
 
+## besselI.nuAsym() = I_nu(z) asymptotics uses  sqrt(1 + z^2) ----> ./I-fn.R
+
 ##' Compute sqrt(1 + z^2) in a numerical stable way,
 ##' notably for |z| << 1  (|z| := Arg(z) = ph z  for complex z)
 ##'
@@ -71,13 +73,11 @@ sqrt1pSqr <- function(z) {
 ## TODO: check etc !!!! ==> ~/R/MM/NUMERICS/sqrt1pSqr-hypot.R  has better sqrt1pSqr() !!
 ## ====                     ---------------------------------
 ## NB: Binomial series of (1+u)^(1/2), exact coefficients  c_j / 2^(2j-1) :
-{
+if(FALSE) {
     k <- 0:14
     print(quote=FALSE, width=130, # + rm space
           chk <- formatC(ck <- choose(1/2, k) * 2^(2*k-1), width=1, format="fg"))
     ## 0.5   1    -1   2    -5   14   -42  132  -429  1430  -4862  16796  -58786 208012 -742900
-    dput(round(ck)) # loses the 0.5
-    ## c(0, 1, -1, 2, -5, 14, -42, 132, -429, 1430, -4862, 16796, -58786, 208012, -742900)
     ## correct :
     ckT <- c(0.5, 1, -1, 2, -5, 14, -42, 132, -429, 1430, -4862, 16796, -58786, 208012, -742900)
               all.equal(ckT, as.numeric(ck), tolerance = 0)

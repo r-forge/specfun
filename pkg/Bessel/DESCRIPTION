@@ -1,8 +1,8 @@
 Title: Computations and Approximations for Bessel Functions
 Package: Bessel
-Version: 0.7-1
-VersionNote: Last CRAN: 0.7-0, 2026-01-10; 0.6-1, 2024-07-29; and 0.6-0, 2019-05-02
-Date: 2026-09-28
+Version: 0.7-2
+VersionNote: Last CRAN: 0.7-1, 2026-09-28; 0.7-0, 2026-01-10 and 0.6-1, 2024-07-29
+Date: 2026-10-..
 Description: Computations for Bessel function for complex, real and partly
   'mpfr' (arbitrary precision) numbers; notably interfacing TOMS 644;
   approximations for large arguments, experiments, etc.
@@ -10,8 +10,8 @@ Authors@R: person("Martin", "Maechler", role = c("aut", "cre"),
 			email = "maechler@stat.math.ethz.ch", comment = c(ORCID = "0000-0002-8685-9910"))
 Maintainer: Martin Maechler <maechler@stat.math.ethz.ch>
 Imports: methods, Rmpfr
-Suggests: gsl, sfsmisc (>= 1.1-23)
-SuggestsNote: 'gsl' may be used in code; 'sfsmisc' is for examples & vignettes
+Suggests: gsl, sfsmisc (>= 1.1-23), GeneralizedHyperbolic
+SuggestsNote: 'gsl' may be used in code; 'sfsmisc' is for examples & vignettes; 'Gen.Hyper.' in man/*.Rd
 Depends: R (>= 3.3.0)
 License: GPL (>= 2)
 Encoding: UTF-8
