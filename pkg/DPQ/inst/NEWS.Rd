@@ -4,7 +4,17 @@
 \title{DPQ News}
 \encoding{UTF-8}
 
-\section{Version 0.6-2 (2026-09-04, svn r362)}{% (cd ~/R/D/R-forge/specfun/; svn info)
+                                     % svn  vvv : (cd ~/R/D/R-forge/specfun/; svn info)
+\section{Version 0.6-3 (2026-12-18, svn r369)}{
+  \subsection{Misc}{
+    \itemize{
+      \item loosen tolerance in \file{tests/stirlerr-tst.R} for
+      \samp{valgrindExtra} checks.
+    }
+  }
+}
+
+\section{Version 0.6-2 (2026-09-04, svn r362)}{
   \subsection{NEW FEATURES}{
     \itemize{
       \item New \code{laBeta()}.

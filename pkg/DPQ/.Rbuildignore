@@ -19,6 +19,7 @@ auto
 \.patch$
 log$
 mail$
+_valgrind.*\.Rout$
 -tst\.Rout_
 /.*,v
 svn-

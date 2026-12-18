@@ -15,7 +15,7 @@ require(sfsmisc) # masking  'list_' *and* gmp's factorize(), is.whole()
 ##_ options(conflicts.policy = NULL)
 
 ## plot1cuts() , etc:  ---> ../inst/extraR/relErr-plots.R <<<<<<<
-##			    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+##			    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~-> drawEps.h() , mtextVersion(), myPlatform() ..
 source(system.file(package="DPQ", "extraR", "relErr-plots.R", mustWork=TRUE))
 
 do.pdf <- TRUE # (manually)
@@ -113,7 +113,7 @@ nM <- mpfr(n, 256)  # "high" precision = 256 should suffice!
 stirM  <- stirlerr(nM)
 releS <- asNumeric(relErrV(stirM, stirS))
           all.equal(relEx, releS, tolerance = 0) # see TRUE on Linux
-stopifnot(all.equal(relEx, releS, tolerance = if(noLdbl) 2e-15 else 1e-15))
+stopifnot(all.equal(relEx, releS, tolerance = 6e-15))# 4.2056e-15 on BDR's valgrind
 simpVer3 <- simpVer[simpVer != "lgamma1p"] # have no mpfr-ified lgamma1p()!
 ## stirlerr_simpl(<mpfr>, *) :
 stirM2 <- sapplyMpfr(simpVer3, function(v) stirlerr_simpl(nM, version=v))

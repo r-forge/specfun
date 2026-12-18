@@ -1,6 +1,3 @@
-## Be *more* modular ==> do *not* load  Matrix test-tools here !
-## source(system.file(package="Matrix", "test-tools-1.R", mustWork=TRUE))
-
 ## Just a small subset of those from 'Matrix' i.e,
 ##    system.file("test-tools-1.R",  package = "Matrix")
 
