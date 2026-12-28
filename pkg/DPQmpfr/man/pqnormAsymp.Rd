@@ -12,7 +12,9 @@
 \usage{% ../R/dpq-mpfrized.R  ../../DPQ/man/pnormAsymp.Rd  and  ../../DPQ/man/qnormAsymp.Rd
 pnormAsymp(x, k, lower.tail = FALSE, log.p = FALSE)
 qnormAsymp(p, lp = .DT_Clog(p, lower.tail = lower.tail, log.p = log.p),
-           order, M_2PI =,
+           order,
+           verbose = getOption("verbose"),
+           M_2PI =,
            lower.tail = TRUE, log.p = missing(p))
 }
 \arguments{
@@ -27,6 +29,8 @@ qnormAsymp(p, lp = .DT_Clog(p, lower.tail = lower.tail, log.p = log.p),
     computed from \code{p}, depending on \code{lower.tail} and \code{log.p}.}
   \item{order}{an integer in \eqn{\{0,1,\dots,5\}}{{0,1,..,5}}, specifying the
     approximation order.}
+  \item{verbose}{logical specifying if some steps should print output to
+    the console; mainly for debugging a bug, seen on Windows.}
   \item{M_2PI}{the number \eqn{2\pi} in the same precision as \code{p} or
     \code{lp}, i.e., \code{\link{numeric}} or of class
     \code{"\link[Rmpfr]{mpfr}"}.}

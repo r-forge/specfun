@@ -94,6 +94,7 @@ qnormAsymp <- function(p, lp = .DT_Clog(p, lower.tail=lower.tail, log.p=log.p),
                            # ~= log(1-p) -- independent of lower.tail, log.p
                        order,
                        ## begin{added}------------
+                       verbose = getOption("verbose"),
                        M_2PI = 2* (if(!is.numeric(lp) && is(lp, "mpfr"))
                                        Rmpfr::Const("pi", prec = max(Rmpfr::.getPrec(lp))) else pi),
                        ## end{added}---------------
@@ -112,7 +113,9 @@ qnormAsymp <- function(p, lp = .DT_Clog(p, lower.tail=lower.tail, log.p=log.p),
     }
     iFin <- is.finite(lp)
     ##  r = sqrt( - log(min(p,1-p)) )  <==>  min(p, 1-p) = exp( - r^2 )
+    if(verbose) cat("qnormAsymp(p, lp) ..: before calling  ldexp(lp[iFin]):\n")
     x2 <- s2 <- -ldexp(lp[iFin], 1) ## = -2*lp = 2s =: xs_0
+    if(verbose) cat(" -ldexp(lp[.], 1) = -2*lp = 2s =", format(s2), "\n  --> M_2PI=", format(M_2PI),"\n")
     if(ord >= 1L) {
         x2 <- s2 - log(M_2PI * x2); ## = xs_1
         if(ord >= 2L) { ## need for (r < 36000.)  <==> s < 36000^2
